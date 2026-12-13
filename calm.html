@@ -1,0 +1,2046 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FE class | Classroom Portal</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=Source+Serif+4:opsz,wght@8..60,600;8..60,700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      /* Palette: 2 core tones + warm paper neutrals + 1 deliberate accent */
+      --bg-canvas: #F7F6F2;
+      --bg-surface: #FFFFFF;
+      --bg-subtle: #EFECE5;
+      --bg-navy: #1B365D;
+      --bg-navy-hover: #244676;
+
+      --ink-primary: #1C2430;
+      --ink-secondary: #4A5565;
+      --ink-muted: #5D6775;
+      --ink-on-navy: #FFFFFF;
+      --ink-on-navy-muted: #DCE6F2;
+
+      --accent-ochre: #B45309;
+      --accent-ochre-soft: #FEF3C7;
+      --accent-ochre-ink: #9A3412;
+
+      --status-open: #0F6B4B;
+      --status-open-soft: #E8F5EE;
+
+      --border-hairline: #DFDBD2;
+      --border-strong: #C9C3B6;
+
+      /* Typography */
+      --font-display: "Source Serif 4", Georgia, "Times New Roman", serif;
+      --font-sans: "IBM Plex Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+
+      /* Radii hierarchy */
+      --radius-sm: 4px;
+      --radius-md: 8px;
+      --radius-lg: 12px;
+
+      /* Elevation (modals only) */
+      --shadow-dialog: 0 20px 50px rgba(28, 36, 48, 0.2);
+
+      /* Layout */
+      --container-max: 1180px;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      margin: 0;
+      font-family: var(--font-sans);
+      background-color: var(--bg-canvas);
+      color: var(--ink-primary);
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+    }
+
+    /* Base-layer interaction affordances (R-39) */
+    a[href],
+    button,
+    summary,
+    select,
+    label[for],
+    input[type="checkbox"],
+    input[type="radio"],
+    [role="button"],
+    [role="tab"] {
+      cursor: pointer;
+    }
+
+    button:disabled,
+    input:disabled,
+    textarea:disabled,
+    select:disabled {
+      cursor: not-allowed;
+      opacity: 0.6;
+    }
+
+    /* High-contrast keyboard focus indicator (R-32) */
+    :focus-visible {
+      outline: 2.5px solid var(--accent-ochre);
+      outline-offset: 2px;
+    }
+
+    .header-band :focus-visible {
+      outline: 2.5px solid #FDE68A;
+      outline-offset: 2px;
+    }
+
+    /* Skip link for keyboard navigation */
+    .skip-link {
+      position: absolute;
+      left: 1rem;
+      top: -100px;
+      background: var(--bg-navy);
+      color: var(--ink-on-navy);
+      padding: 0.65rem 1rem;
+      border-radius: var(--radius-md);
+      font-weight: 600;
+      font-size: 0.875rem;
+      text-decoration: none;
+      z-index: 1000;
+    }
+
+    .skip-link:focus {
+      top: 1rem;
+    }
+
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+
+    .container {
+      width: 100%;
+      max-width: var(--container-max);
+      margin-inline: auto;
+      padding-inline: 1rem;
+    }
+
+    @media (min-width: 640px) {
+      .container {
+        padding-inline: 1.5rem;
+      }
+    }
+
+    /* ==============================
+       1. COURSE HEADER BAND
+       ============================== */
+    .header-band {
+      background-color: var(--bg-navy);
+      color: var(--ink-on-navy);
+      border-bottom: 3px solid var(--accent-ochre);
+    }
+
+    .header-inner {
+      padding-block: 1.5rem 1.35rem;
+      display: flex;
+      flex-direction: column;
+      gap: 1.25rem;
+    }
+
+    @media (min-width: 768px) {
+      .header-inner {
+        padding-block: 2rem 1.65rem;
+      }
+    }
+
+    .header-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 1rem;
+    }
+
+    .course-heading-group {
+      min-width: 0;
+    }
+
+    .course-title {
+      margin: 0;
+      font-family: var(--font-display);
+      font-weight: 700;
+      font-size: clamp(1.7rem, 3vw, 2.25rem);
+      line-height: 1.15;
+      letter-spacing: -0.015em;
+      color: var(--ink-on-navy);
+    }
+
+    .course-meta {
+      margin: 0.6rem 0 0;
+      padding: 0;
+      list-style: none;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.45rem 1.25rem;
+      font-size: 0.875rem;
+      color: var(--ink-on-navy-muted);
+    }
+
+    .course-meta li {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+    }
+
+    .course-meta svg {
+      width: 15px;
+      height: 15px;
+      flex-shrink: 0;
+      opacity: 0.9;
+    }
+
+    .icon-btn {
+      min-width: 44px;
+      min-height: 44px;
+      border-radius: var(--radius-md);
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      background-color: rgba(255, 255, 255, 0.08);
+      color: var(--ink-on-navy);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      flex-shrink: 0;
+      transition: background-color 150ms ease, border-color 150ms ease;
+    }
+
+    .icon-btn:hover {
+      background-color: rgba(255, 255, 255, 0.16);
+      border-color: rgba(255, 255, 255, 0.45);
+    }
+
+    .icon-btn:active {
+      background-color: rgba(255, 255, 255, 0.22);
+    }
+
+    .header-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.6rem;
+    }
+
+    .header-actions-left {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.6rem;
+    }
+
+    .header-btn {
+      min-height: 44px;
+      padding: 0.5rem 0.9rem;
+      border-radius: var(--radius-md);
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      background-color: rgba(255, 255, 255, 0.08);
+      color: var(--ink-on-navy);
+      font-family: inherit;
+      font-size: 0.875rem;
+      font-weight: 500;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      transition: background-color 150ms ease, border-color 150ms ease;
+    }
+
+    .header-btn:hover {
+      background-color: rgba(255, 255, 255, 0.16);
+      border-color: rgba(255, 255, 255, 0.48);
+    }
+
+    .header-btn:active {
+      background-color: rgba(255, 255, 255, 0.24);
+    }
+
+    .header-btn--assistant {
+      background-color: #FFFFFF;
+      color: var(--bg-navy);
+      border-color: #FFFFFF;
+      font-weight: 600;
+    }
+
+    .header-btn--assistant:hover {
+      background-color: var(--bg-subtle);
+      border-color: var(--bg-subtle);
+    }
+
+    .count-tag {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 1.35rem;
+      height: 1.35rem;
+      padding-inline: 0.35rem;
+      border-radius: var(--radius-sm);
+      background-color: rgba(255, 255, 255, 0.2);
+      color: var(--ink-on-navy);
+      font-size: 0.75rem;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+      line-height: 1;
+    }
+
+    .tuffy-mark {
+      width: 20px;
+      height: 20px;
+      border-radius: var(--radius-sm);
+      background-color: var(--bg-navy);
+      color: #FFFFFF;
+      font-size: 0.75rem;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    /* ==============================
+       2. COURSE NAVIGATION STRIP
+       ============================== */
+    .nav-bar {
+      background-color: var(--bg-surface);
+      border-bottom: 1px solid var(--border-hairline);
+    }
+
+    .nav-inner {
+      display: flex;
+      flex-direction: column;
+      gap: 0.25rem;
+    }
+
+    @media (min-width: 1024px) {
+      .nav-inner {
+        flex-direction: row;
+        align-items: center;
+        justify-content: space-between;
+        gap: 1rem;
+      }
+    }
+
+    .tab-scroller {
+      display: flex;
+      align-items: stretch;
+      gap: 0.15rem;
+      overflow-x: auto;
+      scrollbar-width: thin;
+      scrollbar-color: var(--border-strong) transparent;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    .tab-btn {
+      position: relative;
+      min-height: 48px;
+      padding: 0.65rem 0.85rem;
+      border: 0;
+      border-bottom: 2.5px solid transparent;
+      background: transparent;
+      color: var(--ink-secondary);
+      font-family: inherit;
+      font-size: 0.875rem;
+      font-weight: 500;
+      white-space: nowrap;
+      flex-shrink: 0;
+      transition: color 140ms ease, background-color 140ms ease, border-color 140ms ease;
+    }
+
+    .tab-btn:hover {
+      color: var(--ink-primary);
+      background-color: var(--bg-canvas);
+    }
+
+    .tab-btn[aria-selected="true"] {
+      color: var(--bg-navy);
+      font-weight: 600;
+      border-bottom-color: var(--accent-ochre);
+    }
+
+    .nav-utilities {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.5rem;
+      padding-block: 0.5rem;
+      border-top: 1px solid var(--border-hairline);
+    }
+
+    @media (min-width: 1024px) {
+      .nav-utilities {
+        border-top: 0;
+        padding-block: 0;
+        flex-shrink: 0;
+      }
+    }
+
+    .util-btn {
+      min-height: 44px;
+      padding: 0.4rem 0.75rem;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border-hairline);
+      background-color: var(--bg-surface);
+      color: var(--ink-primary);
+      font-family: inherit;
+      font-size: 0.8125rem;
+      font-weight: 600;
+      white-space: nowrap;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      transition: background-color 140ms ease, border-color 140ms ease;
+    }
+
+    .util-btn:hover {
+      background-color: var(--bg-subtle);
+      border-color: var(--border-strong);
+    }
+
+    .status-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 999px;
+      background-color: var(--status-open);
+      flex-shrink: 0;
+    }
+
+    /* ==============================
+       3. MAIN WORKSPACE LAYOUT
+       ============================== */
+    .workspace {
+      padding-block: 1.5rem 3rem;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: 1.5rem;
+      align-items: start;
+    }
+
+    @media (min-width: 960px) {
+      .workspace {
+        padding-block: 2rem 3.5rem;
+        grid-template-columns: minmax(0, 1fr) 310px;
+        gap: 2rem;
+      }
+    }
+
+    .primary-column {
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 1.15rem;
+    }
+
+    /* Attendance strip */
+    .attendance-strip {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.5rem 0.65rem;
+      padding: 0.75rem 1rem;
+      background-color: var(--bg-subtle);
+      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius-md);
+      font-size: 0.875rem;
+      color: var(--ink-secondary);
+    }
+
+    .attendance-strip strong {
+      color: var(--ink-primary);
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+    }
+
+    /* Search control */
+    .search-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 0.35rem;
+    }
+
+    .search-field {
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+      padding-inline: 0.85rem;
+      min-height: 46px;
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-md);
+      transition: border-color 140ms ease;
+    }
+
+    .search-field:focus-within {
+      border-color: var(--bg-navy);
+      outline: 2px solid rgba(27, 54, 93, 0.16);
+      outline-offset: 0;
+    }
+
+    .search-field input {
+      width: 100%;
+      border: 0;
+      background: transparent;
+      color: var(--ink-primary);
+      font-family: inherit;
+      font-size: 0.9375rem;
+      padding-block: 0.5rem;
+    }
+
+    .search-field input::placeholder {
+      color: var(--ink-muted);
+    }
+
+    .search-field input:focus {
+      outline: none;
+    }
+
+    .clear-search-btn {
+      min-width: 36px;
+      min-height: 36px;
+      border: 0;
+      border-radius: var(--radius-sm);
+      background: transparent;
+      color: var(--ink-secondary);
+      font-family: inherit;
+      font-size: 0.8125rem;
+      font-weight: 600;
+      padding-inline: 0.45rem;
+      display: none;
+    }
+
+    .clear-search-btn.is-visible {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .clear-search-btn:hover {
+      background-color: var(--bg-subtle);
+      color: var(--ink-primary);
+    }
+
+    /* Section heading */
+    .panel-heading-row {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 1rem;
+      padding-bottom: 0.6rem;
+      border-bottom: 1px solid var(--border-hairline);
+    }
+
+    .panel-title {
+      margin: 0;
+      font-family: var(--font-display);
+      font-size: 1.375rem;
+      font-weight: 600;
+      color: var(--ink-primary);
+      line-height: 1.25;
+    }
+
+    .panel-count {
+      font-size: 0.8125rem;
+      color: var(--ink-muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Posts / Stream feed */
+    .feed-list {
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+    }
+
+    .post-card {
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+    }
+
+    .post-card--pinned {
+      border-top: 3px solid var(--accent-ochre);
+    }
+
+    .post-inner {
+      padding: 1.25rem;
+      display: flex;
+      align-items: flex-start;
+      gap: 0.9rem;
+    }
+
+    @media (min-width: 640px) {
+      .post-inner {
+        padding: 1.4rem 1.5rem;
+      }
+    }
+
+    .avatar {
+      width: 40px;
+      height: 40px;
+      border-radius: var(--radius-md);
+      background-color: var(--bg-navy);
+      color: var(--ink-on-navy);
+      font-size: 0.8125rem;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      letter-spacing: 0.02em;
+    }
+
+    .avatar--secondary {
+      background-color: #2B5B6C;
+    }
+
+    .post-content {
+      min-width: 0;
+      flex: 1;
+    }
+
+    .post-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.45rem 0.65rem;
+    }
+
+    .post-author {
+      margin: 0;
+      font-size: 0.96875rem;
+      font-weight: 600;
+      color: var(--ink-primary);
+    }
+
+    .pinned-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.3rem;
+      padding: 0.15rem 0.5rem;
+      border-radius: var(--radius-sm);
+      background-color: var(--accent-ochre-soft);
+      color: var(--accent-ochre-ink);
+      font-size: 0.75rem;
+      font-weight: 600;
+    }
+
+    .post-time {
+      margin: 0.15rem 0 0;
+      font-size: 0.8125rem;
+      color: var(--ink-muted);
+    }
+
+    .post-body {
+      margin: 0.85rem 0 0;
+      font-size: 0.96875rem;
+      color: var(--ink-primary);
+      max-width: 68ch;
+      line-height: 1.6;
+    }
+
+    /* Attachment row */
+    .attachment-card {
+      margin-top: 1rem;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      padding: 0.75rem 0.9rem;
+      background-color: var(--bg-canvas);
+      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius-md);
+      max-width: 480px;
+    }
+
+    .attachment-main {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      min-width: 0;
+      flex: 1;
+    }
+
+    .file-type-box {
+      width: 42px;
+      height: 42px;
+      border-radius: var(--radius-sm);
+      background-color: var(--accent-ochre-soft);
+      color: var(--accent-ochre-ink);
+      font-size: 0.6875rem;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .attachment-info {
+      min-width: 0;
+    }
+
+    .attachment-name {
+      margin: 0;
+      font-size: 0.875rem;
+      font-weight: 600;
+      color: var(--ink-primary);
+      overflow-wrap: anywhere;
+    }
+
+    .attachment-meta {
+      margin: 0.1rem 0 0;
+      font-size: 0.8125rem;
+      color: var(--ink-muted);
+    }
+
+    .attachment-actions {
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+    }
+
+    .btn-outline-sm {
+      min-height: 40px;
+      padding: 0.35rem 0.75rem;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border-strong);
+      background-color: var(--bg-surface);
+      color: var(--ink-primary);
+      font-family: inherit;
+      font-size: 0.8125rem;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      transition: background-color 140ms ease, border-color 140ms ease;
+    }
+
+    .btn-outline-sm:hover {
+      background-color: var(--bg-subtle);
+      border-color: var(--bg-navy);
+    }
+
+    /* Post actions */
+    .post-actions {
+      margin-top: 1rem;
+      padding-top: 0.85rem;
+      border-top: 1px solid var(--border-hairline);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .action-btn {
+      min-height: 44px;
+      padding: 0.4rem 0.8rem;
+      border-radius: var(--radius-md);
+      border: 1px solid transparent;
+      background-color: transparent;
+      color: var(--ink-secondary);
+      font-family: inherit;
+      font-size: 0.8125rem;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      transition: background-color 140ms ease, color 140ms ease, border-color 140ms ease;
+    }
+
+    .action-btn:hover {
+      background-color: var(--bg-subtle);
+      color: var(--ink-primary);
+    }
+
+    .action-btn[aria-pressed="true"] {
+      background-color: #EBF1F8;
+      border-color: #B7CBE0;
+      color: var(--bg-navy);
+    }
+
+    /* Comments */
+    .comments-region {
+      margin-top: 0.85rem;
+      padding-top: 0.85rem;
+      border-top: 1px solid var(--border-hairline);
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+    }
+
+    .comment-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 0.55rem;
+    }
+
+    .comment-item {
+      padding: 0.65rem 0.85rem;
+      background-color: var(--bg-canvas);
+      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius-md);
+      font-size: 0.875rem;
+    }
+
+    .comment-item-head {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 0.5rem;
+      margin-bottom: 0.2rem;
+    }
+
+    .comment-item-author {
+      font-weight: 600;
+      color: var(--ink-primary);
+    }
+
+    .comment-item-time {
+      font-size: 0.75rem;
+      color: var(--ink-muted);
+    }
+
+    .comment-item-body {
+      margin: 0;
+      color: var(--ink-secondary);
+      overflow-wrap: anywhere;
+    }
+
+    .comment-form {
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+    }
+
+    @media (min-width: 520px) {
+      .comment-form-row {
+        display: flex;
+        gap: 0.5rem;
+        align-items: stretch;
+      }
+    }
+
+    .comment-form-row {
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+    }
+
+    @media (min-width: 520px) {
+      .comment-form-row {
+        flex-direction: row;
+      }
+    }
+
+    .text-input,
+    .textarea-input {
+      width: 100%;
+      min-height: 44px;
+      padding: 0.55rem 0.8rem;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border-strong);
+      background-color: var(--bg-surface);
+      color: var(--ink-primary);
+      font-family: inherit;
+      font-size: 0.875rem;
+      line-height: 1.5;
+    }
+
+    .textarea-input {
+      min-height: 112px;
+      resize: vertical;
+    }
+
+    .btn-primary {
+      min-height: 44px;
+      padding: 0.5rem 1.05rem;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--bg-navy);
+      background-color: var(--bg-navy);
+      color: var(--ink-on-navy);
+      font-family: inherit;
+      font-size: 0.875rem;
+      font-weight: 600;
+      white-space: nowrap;
+      transition: background-color 140ms ease;
+    }
+
+    .btn-primary:hover {
+      background-color: var(--bg-navy-hover);
+    }
+
+    .field-error {
+      margin: 0;
+      font-size: 0.8125rem;
+      font-weight: 500;
+      color: #9A1C1C;
+    }
+
+    /* Empty / placeholder states (R-27) */
+    .state-panel {
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius-lg);
+      padding: 2rem 1.5rem;
+      text-align: left;
+    }
+
+    .state-panel h3 {
+      margin: 0;
+      font-family: var(--font-display);
+      font-size: 1.2rem;
+      font-weight: 600;
+      color: var(--ink-primary);
+    }
+
+    .state-panel p {
+      margin: 0.45rem 0 0;
+      font-size: 0.9375rem;
+      color: var(--ink-secondary);
+      max-width: 60ch;
+    }
+
+    .state-panel .btn-outline-sm {
+      margin-top: 1rem;
+    }
+
+    /* ==============================
+       4. RIGHT SIDEBAR RAIL
+       ============================== */
+    .sidebar {
+      display: flex;
+      flex-direction: column;
+      gap: 1.25rem;
+    }
+
+    .rail-section {
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius-lg);
+      padding: 1.25rem;
+    }
+
+    .rail-heading {
+      margin: 0 0 0.75rem;
+      font-family: var(--font-display);
+      font-size: 1.0625rem;
+      font-weight: 600;
+      color: var(--ink-primary);
+    }
+
+    .rail-list {
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    .rail-list li + li {
+      border-top: 1px solid var(--border-hairline);
+    }
+
+    .rail-link {
+      width: 100%;
+      min-height: 52px;
+      padding: 0.7rem 0.4rem;
+      border: 0;
+      background: transparent;
+      text-align: left;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      color: var(--ink-primary);
+      font-family: inherit;
+      border-radius: var(--radius-sm);
+      transition: background-color 140ms ease;
+    }
+
+    .rail-link:hover {
+      background-color: var(--bg-canvas);
+    }
+
+    .rail-link-text {
+      display: flex;
+      flex-direction: column;
+      gap: 0.1rem;
+      min-width: 0;
+    }
+
+    .rail-link-title {
+      font-size: 0.90625rem;
+      font-weight: 600;
+      color: var(--ink-primary);
+    }
+
+    .rail-link-sub {
+      font-size: 0.8125rem;
+      color: var(--ink-muted);
+    }
+
+    .rail-link svg {
+      width: 16px;
+      height: 16px;
+      color: var(--ink-muted);
+      flex-shrink: 0;
+    }
+
+    .details-dl {
+      margin: 0;
+      display: grid;
+      gap: 0.75rem;
+    }
+
+    .details-row {
+      display: flex;
+      flex-direction: column;
+      gap: 0.1rem;
+      padding-bottom: 0.75rem;
+      border-bottom: 1px solid var(--border-hairline);
+    }
+
+    .details-row:last-child {
+      padding-bottom: 0;
+      border-bottom: 0;
+    }
+
+    .details-row dt {
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: var(--ink-muted);
+    }
+
+    .details-row dd {
+      margin: 0;
+      font-size: 0.875rem;
+      font-weight: 500;
+      color: var(--ink-primary);
+    }
+
+    /* ==============================
+       5. FOOTER
+       ============================== */
+    .site-footer {
+      border-top: 1px solid var(--border-hairline);
+      background-color: var(--bg-surface);
+      padding-block: 1.15rem;
+      font-size: 0.8125rem;
+      color: var(--ink-muted);
+    }
+
+    .footer-inner {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem 1rem;
+    }
+
+    /* ==============================
+       6. ACCESSIBLE MODAL DIALOG
+       ============================== */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background-color: rgba(28, 36, 48, 0.55);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 1rem;
+      z-index: 900;
+    }
+
+    .modal-backdrop.is-open {
+      display: flex;
+    }
+
+    .modal-dialog {
+      width: 100%;
+      max-width: 520px;
+      max-height: 90vh;
+      overflow-y: auto;
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-dialog);
+      display: flex;
+      flex-direction: column;
+    }
+
+    .modal-header {
+      padding: 1.15rem 1.35rem;
+      border-bottom: 1px solid var(--border-hairline);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+    }
+
+    .modal-title {
+      margin: 0;
+      font-family: var(--font-display);
+      font-size: 1.25rem;
+      font-weight: 600;
+      color: var(--ink-primary);
+    }
+
+    .modal-close {
+      min-width: 44px;
+      min-height: 44px;
+      border: 1px solid transparent;
+      border-radius: var(--radius-md);
+      background: transparent;
+      color: var(--ink-secondary);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .modal-close:hover {
+      background-color: var(--bg-subtle);
+      color: var(--ink-primary);
+    }
+
+    .modal-body {
+      padding: 1.25rem 1.35rem;
+      font-size: 0.9375rem;
+      color: var(--ink-secondary);
+    }
+
+    .modal-body p {
+      margin: 0 0 0.75rem;
+    }
+
+    .modal-body p:last-child {
+      margin-bottom: 0;
+    }
+
+    .modal-footer {
+      padding: 0.9rem 1.35rem;
+      border-top: 1px solid var(--border-hairline);
+      display: flex;
+      justify-content: flex-end;
+      gap: 0.6rem;
+    }
+
+    .member-list {
+      margin: 0.5rem 0 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    .member-item {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      padding-block: 0.65rem;
+      border-bottom: 1px solid var(--border-hairline);
+    }
+
+    .member-item:last-child {
+      border-bottom: 0;
+    }
+
+    .member-role {
+      font-size: 0.8125rem;
+      color: var(--ink-muted);
+    }
+
+    .label-text {
+      display: block;
+      margin-bottom: 0.4rem;
+      font-size: 0.875rem;
+      font-weight: 600;
+      color: var(--ink-primary);
+    }
+
+    .form-meta {
+      margin-top: 0.4rem;
+      font-size: 0.8125rem;
+      color: var(--ink-muted);
+    }
+
+    .feedback-success {
+      padding: 0.9rem 1rem;
+      background-color: var(--status-open-soft);
+      border: 1px solid #A7D7C5;
+      border-radius: var(--radius-md);
+      color: var(--status-open);
+      font-weight: 500;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        transition-duration: 0.01ms !important;
+        animation-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <a href="#main-content" class="skip-link">Skip to course content</a>
+
+  <!-- 1. COURSE HEADER -->
+  <header class="header-band">
+    <div class="container header-inner">
+      <div class="header-top">
+        <div class="course-heading-group">
+          <h1 class="course-title">FE class</h1>
+          <ul class="course-meta" aria-label="Course metadata">
+            <li>
+              <svg aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 21s-6-5.686-6-10a6 6 0 1112 0c0 4.314-6 10-6 10z"/>
+                <circle cx="12" cy="11" r="2"/>
+              </svg>
+              <span>Sem B.Tech-BT+MCE-SectionA5, RCA (DC-I), CY-202</span>
+            </li>
+            <li>
+              <svg aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/>
+                <circle cx="12" cy="7" r="4"/>
+              </svg>
+              <span>Dr Harimurugan</span>
+            </li>
+            <li>
+              <svg aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
+              </svg>
+              <span>6 items listed</span>
+            </li>
+          </ul>
+        </div>
+
+        <button type="button" class="icon-btn" data-modal-open="notifications" aria-label="Notifications">
+          <svg aria-hidden="true" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"/>
+          </svg>
+        </button>
+      </div>
+
+      <div class="header-actions">
+        <div class="header-actions-left">
+          <button type="button" class="header-btn" data-modal-open="people">
+            <svg aria-hidden="true" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"/>
+            </svg>
+            <span>People</span>
+            <span class="count-tag">6</span>
+          </button>
+
+          <button type="button" class="header-btn" data-modal-open="leaderboard">
+            <svg aria-hidden="true" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M8 21h8m-4-4v4m-5-9a5 5 0 0010 0V5H7v7zm0-5H4v2a3 3 0 003 3m10-5h3v2a3 3 0 01-3 3"/>
+            </svg>
+            <span>Leaderboard</span>
+          </button>
+        </div>
+
+        <button type="button" class="header-btn header-btn--assistant" data-modal-open="tuffy">
+          <span class="tuffy-mark" aria-hidden="true">T</span>
+          <span>Learn with Tuffy</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- 2. COURSE NAVIGATION -->
+  <nav class="nav-bar" aria-label="Course sections">
+    <div class="container nav-inner">
+      <div class="tab-scroller" role="tablist" aria-label="Classroom tabs">
+        <button type="button" role="tab" id="tab-Stream" aria-selected="true" aria-controls="panel-Stream" data-tab="Stream" class="tab-btn">Stream</button>
+        <button type="button" role="tab" id="tab-Material" aria-selected="false" aria-controls="panel-Material" data-tab="Material" class="tab-btn">Material</button>
+        <button type="button" role="tab" id="tab-Shorts" aria-selected="false" aria-controls="panel-Shorts" data-tab="Shorts" class="tab-btn">Shorts</button>
+        <button type="button" role="tab" id="tab-Quizzes" aria-selected="false" aria-controls="panel-Quizzes" data-tab="Quizzes" class="tab-btn">Quizzes</button>
+        <button type="button" role="tab" id="tab-Tutorials" aria-selected="false" aria-controls="panel-Tutorials" data-tab="Tutorials" class="tab-btn">Tutorials</button>
+        <button type="button" role="tab" id="tab-Assignments" aria-selected="false" aria-controls="panel-Assignments" data-tab="Assignments" class="tab-btn">Assignments</button>
+        <button type="button" role="tab" id="tab-Forms" aria-selected="false" aria-controls="panel-Forms" data-tab="Forms" class="tab-btn">Forms</button>
+        <button type="button" role="tab" id="tab-Coding" aria-selected="false" aria-controls="panel-Coding" data-tab="Coding" class="tab-btn">Coding</button>
+        <button type="button" role="tab" id="tab-Grades" aria-selected="false" aria-controls="panel-Grades" data-tab="Grades" class="tab-btn">Grades</button>
+        <button type="button" role="tab" id="tab-Forum" aria-selected="false" aria-controls="panel-Forum" data-tab="Forum" class="tab-btn">Forum</button>
+      </div>
+
+      <div class="nav-utilities">
+        <button type="button" class="util-btn" data-modal-open="playground">
+          <span>AI Playground</span>
+        </button>
+        <button type="button" class="util-btn" data-modal-open="feedback">
+          <span class="status-dot" aria-hidden="true"></span>
+          <span>Anonymous Feedback</span>
+        </button>
+      </div>
+    </div>
+  </nav>
+
+  <!-- 3. MAIN WORKSPACE -->
+  <main id="main-content" class="container workspace">
+    <section class="primary-column" aria-label="Course workspace">
+
+      <!-- Attendance notice -->
+      <div class="attendance-strip" role="status">
+        <strong>
+          <svg aria-hidden="true" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 20h16M7 16v-4m5 4V8m5 8v-6"/>
+          </svg>
+          Attendance:
+        </strong>
+        <span>No attendance recorded yet for this subject.</span>
+      </div>
+
+      <!-- Tab: Stream -->
+      <div id="panel-Stream" role="tabpanel" aria-labelledby="tab-Stream" data-panel="Stream">
+        <div class="search-wrap" style="margin-bottom: 1.15rem;">
+          <label for="searchInput" class="sr-only">Search posts and attachments in this class</label>
+          <div class="search-field">
+            <svg aria-hidden="true" width="16" height="16" fill="none" stroke="#5D6775" stroke-width="2" viewBox="0 0 24 24">
+              <circle cx="11" cy="11" r="8"/>
+              <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35"/>
+            </svg>
+            <input
+              id="searchInput"
+              type="search"
+              placeholder="Search announcements, notes, or authors..."
+              autocomplete="off"
+            />
+            <button type="button" id="clearSearchBtn" class="clear-search-btn" aria-label="Clear search">Clear</button>
+          </div>
+        </div>
+
+        <div class="panel-heading-row" style="margin-bottom: 1rem;">
+          <h2 class="panel-title">Class stream</h2>
+          <span id="streamCount" class="panel-count">2 posts</span>
+        </div>
+
+        <div id="feedContainer" class="feed-list">
+          <!-- Post 1: Pinned -->
+          <article class="post-card post-card--pinned" data-post-id="post-1">
+            <div class="post-inner">
+              <div class="avatar" aria-hidden="true">DH</div>
+              <div class="post-content">
+                <div class="post-header">
+                  <h3 class="post-author">Dr Harimurugan</h3>
+                  <span class="pinned-tag">Pinned</span>
+                </div>
+                <p class="post-time">4 months ago</p>
+                <p class="post-body">Test to check the email notification</p>
+
+                <div class="post-actions">
+                  <button type="button" class="action-btn like-btn" aria-pressed="false" data-like-btn="post-1">
+                    <svg aria-hidden="true" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M14 9V5a3 3 0 00-3-3l-4 9v11h11.28a2 2 0 002-1.7l1.38-9a2 2 0 00-2-2.3zM7 22H4a2 2 0 01-2-2v-7a2 2 0 012-2h3"/>
+                    </svg>
+                    <span>Like</span>
+                  </button>
+                  <button type="button" class="action-btn comment-toggle-btn" aria-expanded="false" aria-controls="comments-post-1">
+                    <svg aria-hidden="true" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"/>
+                    </svg>
+                    <span>Comment</span>
+                  </button>
+                </div>
+
+                <div id="comments-post-1" class="comments-region hidden">
+                  <ul class="comment-list" data-comment-list="post-1"></ul>
+                  <form class="comment-form" data-comment-form="post-1" novalidate>
+                    <label for="comment-input-1" class="sr-only">Write a comment on Dr Harimurugan's post</label>
+                    <div class="comment-form-row">
+                      <input id="comment-input-1" type="text" class="text-input" placeholder="Write a class comment..." />
+                      <button type="submit" class="btn-primary">Post comment</button>
+                    </div>
+                    <p class="field-error hidden" data-comment-error="post-1" role="alert"></p>
+                  </form>
+                </div>
+              </div>
+            </div>
+          </article>
+
+          <!-- Post 2: Class Notes -->
+          <article class="post-card" data-post-id="post-2">
+            <div class="post-inner">
+              <div class="avatar avatar--secondary" aria-hidden="true">MG</div>
+              <div class="post-content">
+                <div class="post-header">
+                  <h3 class="post-author">Mudit Golchha</h3>
+                </div>
+                <p class="post-time">2 months ago</p>
+                <p class="post-body">Hello students this is todays class notes please go through them</p>
+
+                <div class="attachment-card">
+                  <div class="attachment-main">
+                    <div class="file-type-box" aria-hidden="true">PPT</div>
+                    <div class="attachment-info">
+                      <p class="attachment-name">Two-Port Networks 30 9 26.pptx</p>
+                      <p class="attachment-meta">Slides, 12 MB</p>
+                    </div>
+                  </div>
+                  <div class="attachment-actions">
+                    <button type="button" class="btn-outline-sm" data-modal-open="attachment">View details</button>
+                  </div>
+                </div>
+
+                <div class="post-actions">
+                  <button type="button" class="action-btn like-btn" aria-pressed="false" data-like-btn="post-2">
+                    <svg aria-hidden="true" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M14 9V5a3 3 0 00-3-3l-4 9v11h11.28a2 2 0 002-1.7l1.38-9a2 2 0 00-2-2.3zM7 22H4a2 2 0 01-2-2v-7a2 2 0 012-2h3"/>
+                    </svg>
+                    <span>Like</span>
+                  </button>
+                  <button type="button" class="action-btn comment-toggle-btn" aria-expanded="false" aria-controls="comments-post-2">
+                    <svg aria-hidden="true" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"/>
+                    </svg>
+                    <span>Comment</span>
+                  </button>
+                </div>
+
+                <div id="comments-post-2" class="comments-region hidden">
+                  <ul class="comment-list" data-comment-list="post-2"></ul>
+                  <form class="comment-form" data-comment-form="post-2" novalidate>
+                    <label for="comment-input-2" class="sr-only">Write a comment on Mudit Golchha's post</label>
+                    <div class="comment-form-row">
+                      <input id="comment-input-2" type="text" class="text-input" placeholder="Write a class comment..." />
+                      <button type="submit" class="btn-primary">Post comment</button>
+                    </div>
+                    <p class="field-error hidden" data-comment-error="post-2" role="alert"></p>
+                  </form>
+                </div>
+              </div>
+            </div>
+          </article>
+        </div>
+
+        <!-- Empty search result state -->
+        <div id="emptySearchState" class="state-panel hidden" role="status">
+          <h3>No matching posts</h3>
+          <p id="emptySearchMessage">No announcements or attachments matched your search.</p>
+          <button type="button" class="btn-outline-sm" id="resetSearchFromEmpty">Clear search</button>
+        </div>
+      </div>
+
+      <!-- Tab: Material -->
+      <div id="panel-Material" role="tabpanel" aria-labelledby="tab-Material" data-panel="Material" class="hidden">
+        <div class="panel-heading-row" style="margin-bottom: 1rem;">
+          <h2 class="panel-title">Class material</h2>
+          <span class="panel-count">1 file</span>
+        </div>
+
+        <article class="post-card">
+          <div class="post-inner">
+            <div class="file-type-box" aria-hidden="true">PPT</div>
+            <div class="post-content">
+              <div class="post-header">
+                <h3 class="post-author">Two-Port Networks 30 9 26.pptx</h3>
+              </div>
+              <p class="post-time">Slides, 12 MB. Shared by Mudit Golchha, 2 months ago.</p>
+              <p class="post-body">Lecture slides referenced in the class stream. Connect a storage endpoint to enable direct file download.</p>
+              <div class="post-actions">
+                <button type="button" class="btn-outline-sm" data-modal-open="attachment">View details</button>
+              </div>
+            </div>
+          </div>
+        </article>
+      </div>
+
+      <!-- Dynamic empty-state panels for tabs without exported data yet (R-27, R-38) -->
+      <div id="panel-Shorts" role="tabpanel" aria-labelledby="tab-Shorts" data-panel="Shorts" class="hidden">
+        <div class="panel-heading-row" style="margin-bottom: 1rem;">
+          <h2 class="panel-title">Shorts</h2>
+          <span class="panel-count">0 items</span>
+        </div>
+        <div class="state-panel">
+          <h3>No shorts posted yet</h3>
+          <p>Short revision clips from Dr Harimurugan will appear here once published. Return to the class stream to review existing notes.</p>
+          <button type="button" class="btn-outline-sm" data-jump-tab="Stream">Back to stream</button>
+        </div>
+      </div>
+
+      <div id="panel-Quizzes" role="tabpanel" aria-labelledby="tab-Quizzes" data-panel="Quizzes" class="hidden">
+        <div class="panel-heading-row" style="margin-bottom: 1rem;">
+          <h2 class="panel-title">Quizzes</h2>
+          <span class="panel-count">0 items</span>
+        </div>
+        <div class="state-panel">
+          <h3>No quizzes assigned yet</h3>
+          <p>Practice tests, scheduled quizzes, and released scores for CY-202 will appear in this section once your instructor opens them.</p>
+          <button type="button" class="btn-outline-sm" data-jump-tab="Material">Review class material</button>
+        </div>
+      </div>
+
+      <div id="panel-Tutorials" role="tabpanel" aria-labelledby="tab-Tutorials" data-panel="Tutorials" class="hidden">
+        <div class="panel-heading-row" style="margin-bottom: 1rem;">
+          <h2 class="panel-title">Tutorials</h2>
+          <span class="panel-count">0 items</span>
+        </div>
+        <div class="state-panel">
+          <h3>No tutorial sheets yet</h3>
+          <p>Weekly problem sets and worked examples for Section A5 will be listed here when uploaded.</p>
+          <button type="button" class="btn-outline-sm" data-jump-tab="Stream">Back to stream</button>
+        </div>
+      </div>
+
+      <div id="panel-Assignments" role="tabpanel" aria-labelledby="tab-Assignments" data-panel="Assignments" class="hidden">
+        <div class="panel-heading-row" style="margin-bottom: 1rem;">
+          <h2 class="panel-title">Assignments</h2>
+          <span class="panel-count">0 items</span>
+        </div>
+        <div class="state-panel">
+          <h3>No assignments due</h3>
+          <p>Nothing has been posted for submission yet. Due dates and submission boxes will show up here when assigned.</p>
+          <button type="button" class="btn-outline-sm" data-jump-tab="Stream">Back to stream</button>
+        </div>
+      </div>
+
+      <div id="panel-Forms" role="tabpanel" aria-labelledby="tab-Forms" data-panel="Forms" class="hidden">
+        <div class="panel-heading-row" style="margin-bottom: 1rem;">
+          <h2 class="panel-title">Forms</h2>
+          <span class="panel-count">0 items</span>
+        </div>
+        <div class="state-panel">
+          <h3>No open forms</h3>
+          <p>Class surveys, sign-up sheets, and administrative forms will appear here. To share private feedback now, open Anonymous Feedback in the bar above.</p>
+          <button type="button" class="btn-outline-sm" data-modal-open="feedback">Open Anonymous Feedback</button>
+        </div>
+      </div>
+
+      <div id="panel-Coding" role="tabpanel" aria-labelledby="tab-Coding" data-panel="Coding" class="hidden">
+        <div class="panel-heading-row" style="margin-bottom: 1rem;">
+          <h2 class="panel-title">Coding</h2>
+          <span class="panel-count">0 items</span>
+        </div>
+        <div class="state-panel">
+          <h3>No lab exercises posted</h3>
+          <p>Coding tasks and lab submissions will appear here once added by the course instructor.</p>
+          <button type="button" class="btn-outline-sm" data-jump-tab="Stream">Back to stream</button>
+        </div>
+      </div>
+
+      <div id="panel-Grades" role="tabpanel" aria-labelledby="tab-Grades" data-panel="Grades" class="hidden">
+        <div class="panel-heading-row" style="margin-bottom: 1rem;">
+          <h2 class="panel-title">Grades</h2>
+          <span class="panel-count">Not released</span>
+        </div>
+        <div class="state-panel">
+          <h3>No grades recorded yet</h3>
+          <p>Graded quizzes, tutorials, and assignments for CY-202 will be summarized here once evaluated.</p>
+          <button type="button" class="btn-outline-sm" data-jump-tab="Quizzes">Check quizzes</button>
+        </div>
+      </div>
+
+      <div id="panel-Forum" role="tabpanel" aria-labelledby="tab-Forum" data-panel="Forum" class="hidden">
+        <div class="panel-heading-row" style="margin-bottom: 1rem;">
+          <h2 class="panel-title">Forum</h2>
+          <span class="panel-count">0 threads</span>
+        </div>
+        <div class="state-panel">
+          <h3>No discussion threads yet</h3>
+          <p>Q&amp;A threads for this subject are not enabled in this static preview. You can leave comments directly on posts in the class stream.</p>
+          <button type="button" class="btn-outline-sm" data-jump-tab="Stream">Go to stream</button>
+        </div>
+      </div>
+
+    </section>
+
+    <!-- 4. RIGHT RAIL -->
+    <aside class="sidebar" aria-label="Course sidebar">
+      <div class="rail-section">
+        <h2 class="rail-heading">Upcoming &amp; quick links</h2>
+        <ul class="rail-list">
+          <li>
+            <button type="button" class="rail-link" data-jump-tab="Assignments">
+              <span class="rail-link-text">
+                <span class="rail-link-title">To-do</span>
+                <span class="rail-link-sub">What is due next</span>
+              </span>
+              <svg aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/>
+              </svg>
+            </button>
+          </li>
+          <li>
+            <button type="button" class="rail-link" data-jump-tab="Quizzes">
+              <span class="rail-link-text">
+                <span class="rail-link-title">Quizzes</span>
+                <span class="rail-link-sub">Tests, practice, and results</span>
+              </span>
+              <svg aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/>
+              </svg>
+            </button>
+          </li>
+          <li>
+            <button type="button" class="rail-link" data-jump-tab="Material">
+              <span class="rail-link-text">
+                <span class="rail-link-title">Class material</span>
+                <span class="rail-link-sub">Notes, slides, and readings</span>
+              </span>
+              <svg aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/>
+              </svg>
+            </button>
+          </li>
+        </ul>
+      </div>
+
+      <div class="rail-section">
+        <h2 class="rail-heading">Course record</h2>
+        <dl class="details-dl">
+          <div class="details-row">
+            <dt>Class</dt>
+            <dd>FE class</dd>
+          </div>
+          <div class="details-row">
+            <dt>Program &amp; section</dt>
+            <dd>Sem B.Tech-BT+MCE-SectionA5</dd>
+          </div>
+          <div class="details-row">
+            <dt>Subject &amp; room</dt>
+            <dd>RCA (DC-I), CY-202</dd>
+          </div>
+          <div class="details-row">
+            <dt>Instructor</dt>
+            <dd>Dr Harimurugan</dd>
+          </div>
+        </dl>
+      </div>
+    </aside>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <span>FE class, RCA (DC-I), CY-202</span>
+      <span>Static preview built from course HTML export. Comments and feedback stay local to this browser tab.</span>
+    </div>
+  </footer>
+
+  <!-- ACCESSIBLE MODAL DIALOG -->
+  <div id="modalBackdrop" class="modal-backdrop" role="presentation" aria-hidden="true">
+    <div class="modal-dialog" role="dialog" aria-modal="true" aria-labelledby="modalTitle" tabindex="-1">
+      <div class="modal-header">
+        <h2 id="modalTitle" class="modal-title"></h2>
+        <button type="button" class="modal-close" id="modalCloseBtn" aria-label="Close dialog">
+          <svg aria-hidden="true" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
+          </svg>
+        </button>
+      </div>
+      <div id="modalBody" class="modal-body"></div>
+      <div id="modalFooter" class="modal-footer">
+        <button type="button" class="btn-outline-sm" id="modalDoneBtn">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      // --- Tabs ---
+      const tabButtons = Array.from(document.querySelectorAll('[role="tab"]'));
+      const tabPanels = Array.from(document.querySelectorAll('[role="tabpanel"]'));
+
+      function activateTab(tabName, moveFocus) {
+        tabButtons.forEach((btn) => {
+          const isMatch = btn.dataset.tab === tabName;
+          btn.setAttribute('aria-selected', String(isMatch));
+          btn.tabIndex = isMatch ? 0 : -1;
+          if (isMatch && moveFocus) {
+            btn.focus();
+          }
+        });
+        tabPanels.forEach((panel) => {
+          const isMatch = panel.dataset.panel === tabName;
+          panel.classList.toggle('hidden', !isMatch);
+        });
+      }
+
+      tabButtons.forEach((btn, index) => {
+        btn.addEventListener('click', () => activateTab(btn.dataset.tab, false));
+        btn.addEventListener('keydown', (e) => {
+          if (e.key === 'ArrowRight') {
+            e.preventDefault();
+            const next = tabButtons[(index + 1) % tabButtons.length];
+            activateTab(next.dataset.tab, true);
+          } else if (e.key === 'ArrowLeft') {
+            e.preventDefault();
+            const prev = tabButtons[(index - 1 + tabButtons.length) % tabButtons.length];
+            activateTab(prev.dataset.tab, true);
+          }
+        });
+      });
+
+      // Sidebar & empty-state tab jump links
+      document.querySelectorAll('[data-jump-tab]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          activateTab(btn.dataset.jumpTab, false);
+          document.getElementById('main-content').scrollIntoView({ behavior: 'smooth', block: 'start' });
+        });
+      });
+
+      // --- Search filtering ---
+      const searchInput = document.getElementById('searchInput');
+      const clearSearchBtn = document.getElementById('clearSearchBtn');
+      const resetSearchFromEmpty = document.getElementById('resetSearchFromEmpty');
+      const feedContainer = document.getElementById('feedContainer');
+      const streamCount = document.getElementById('streamCount');
+      const emptySearchState = document.getElementById('emptySearchState');
+      const emptySearchMessage = document.getElementById('emptySearchMessage');
+      const postCards = Array.from(feedContainer.querySelectorAll('.post-card'));
+
+      function filterPosts() {
+        const query = searchInput.value.trim().toLowerCase();
+        clearSearchBtn.classList.toggle('is-visible', query.length > 0);
+
+        let visible = 0;
+        postCards.forEach((card) => {
+          const matches = !query || card.innerText.toLowerCase().includes(query);
+          card.classList.toggle('hidden', !matches);
+          if (matches) visible += 1;
+        });
+
+        streamCount.textContent = visible === 1 ? '1 post' : visible + ' posts';
+        const hasResults = visible > 0;
+        feedContainer.classList.toggle('hidden', !hasResults);
+        emptySearchState.classList.toggle('hidden', hasResults);
+        if (!hasResults) {
+          emptySearchMessage.textContent = 'No announcements or attachments matched "' + searchInput.value.trim() + '".';
+        }
+      }
+
+      searchInput.addEventListener('input', filterPosts);
+      clearSearchBtn.addEventListener('click', () => {
+        searchInput.value = '';
+        filterPosts();
+        searchInput.focus();
+      });
+      resetSearchFromEmpty.addEventListener('click', () => {
+        searchInput.value = '';
+        filterPosts();
+        searchInput.focus();
+      });
+
+      // --- Like toggles ---
+      document.querySelectorAll('[data-like-btn]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const pressed = btn.getAttribute('aria-pressed') === 'true';
+          const next = !pressed;
+          btn.setAttribute('aria-pressed', String(next));
+          btn.querySelector('span').textContent = next ? 'Liked' : 'Like';
+        });
+      });
+
+      // --- Comment toggle & submission ---
+      document.querySelectorAll('.comment-toggle-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const targetId = btn.getAttribute('aria-controls');
+          const region = document.getElementById(targetId);
+          const isHidden = region.classList.toggle('hidden');
+          btn.setAttribute('aria-expanded', String(!isHidden));
+          if (!isHidden) {
+            const input = region.querySelector('input[type="text"]');
+            if (input) input.focus();
+          }
+        });
+      });
+
+      document.querySelectorAll('[data-comment-form]').forEach((form) => {
+        const postId = form.dataset.commentForm;
+        const input = form.querySelector('input[type="text"]');
+        const errorEl = form.querySelector('[data-comment-error="' + postId + '"]');
+        const listEl = document.querySelector('[data-comment-list="' + postId + '"]');
+
+        form.addEventListener('submit', (e) => {
+          e.preventDefault();
+          const text = input.value.trim();
+          if (!text) {
+            errorEl.textContent = 'Enter a comment before posting.';
+            errorEl.classList.remove('hidden');
+            input.focus();
+            return;
+          }
+
+          errorEl.classList.add('hidden');
+          errorEl.textContent = '';
+
+          const li = document.createElement('li');
+          li.className = 'comment-item';
+
+          const head = document.createElement('div');
+          head.className = 'comment-item-head';
+
+          const author = document.createElement('span');
+          author.className = 'comment-item-author';
+          author.textContent = 'You (local preview)';
+
+          const time = document.createElement('span');
+          time.className = 'comment-item-time';
+          time.textContent = 'Just now';
+
+          const body = document.createElement('p');
+          body.className = 'comment-item-body';
+          body.textContent = text;
+
+          head.appendChild(author);
+          head.appendChild(time);
+          li.appendChild(head);
+          li.appendChild(body);
+          listEl.appendChild(li);
+
+          input.value = '';
+        });
+      });
+
+      // --- Accessible Modal Controller ---
+      const modalBackdrop = document.getElementById('modalBackdrop');
+      const modalTitle = document.getElementById('modalTitle');
+      const modalBody = document.getElementById('modalBody');
+      const modalCloseBtn = document.getElementById('modalCloseBtn');
+      const modalDoneBtn = document.getElementById('modalDoneBtn');
+      let lastTrigger = null;
+
+      function createFeedbackContent() {
+        const wrapper = document.createElement('div');
+        const intro = document.createElement('p');
+        intro.textContent = 'Share a note about FE class or CY-202. In this static preview, messages are validated locally and are not sent to a server.';
+        wrapper.appendChild(intro);
+
+        const form = document.createElement('form');
+        form.noValidate = true;
+
+        const label = document.createElement('label');
+        label.htmlFor = 'feedbackTextarea';
+        label.className = 'label-text';
+        label.textContent = 'Your message';
+
+        const textarea = document.createElement('textarea');
+        textarea.id = 'feedbackTextarea';
+        textarea.className = 'textarea-input';
+        textarea.placeholder = 'Write your feedback here...';
+
+        const err = document.createElement('p');
+        err.className = 'field-error hidden';
+        err.setAttribute('role', 'alert');
+        err.style.marginTop = '0.45rem';
+
+        const meta = document.createElement('p');
+        meta.className = 'form-meta';
+        meta.textContent = '0 / 500 characters';
+
+        const submitRow = document.createElement('div');
+        submitRow.style.marginTop = '0.85rem';
+        const submitBtn = document.createElement('button');
+        submitBtn.type = 'submit';
+        submitBtn.className = 'btn-primary';
+        submitBtn.textContent = 'Record preview feedback';
+        submitRow.appendChild(submitBtn);
+
+        textarea.addEventListener('input', () => {
+          const len = textarea.value.length;
+          meta.textContent = len + ' / 500 characters';
+          if (len > 500) {
+            meta.style.color = '#9A1C1C';
+          } else {
+            meta.style.color = '';
+          }
+        });
+
+        form.addEventListener('submit', (e) => {
+          e.preventDefault();
+          const val = textarea.value.trim();
+          if (!val) {
+            err.textContent = 'Write a message before submitting.';
+            err.classList.remove('hidden');
+            textarea.focus();
+            return;
+          }
+          if (val.length > 500) {
+            err.textContent = 'Keep your message within 500 characters.';
+            err.classList.remove('hidden');
+            textarea.focus();
+            return;
+          }
+          err.classList.add('hidden');
+          const confirmBox = document.createElement('div');
+          confirmBox.className = 'feedback-success';
+          confirmBox.setAttribute('role', 'status');
+          confirmBox.textContent = 'Message recorded locally in this browser tab. No server request was sent.';
+          form.replaceWith(confirmBox);
+        });
+
+        form.appendChild(label);
+        form.appendChild(textarea);
+        form.appendChild(err);
+        form.appendChild(meta);
+        form.appendChild(submitRow);
+        wrapper.appendChild(form);
+        return wrapper;
+      }
+
+      const modalContentMap = {
+        notifications: {
+          title: 'Notifications',
+          render() {
+            const box = document.createElement('div');
+            const p1 = document.createElement('p');
+            p1.innerHTML = '<strong>Dr Harimurugan</strong> posted a pinned notice: Test to check the email notification (4 months ago).';
+            const p2 = document.createElement('p');
+            p2.innerHTML = '<strong>Mudit Golchha</strong> uploaded Two-Port Networks 30 9 26.pptx (2 months ago).';
+            box.appendChild(p1);
+            box.appendChild(p2);
+            return box;
+          }
+        },
+        people: {
+          title: 'People (6 listed)',
+          render() {
+            const box = document.createElement('div');
+            const list = document.createElement('ul');
+            list.className = 'member-list';
+
+            const members = [
+              { initials: 'DH', name: 'Dr Harimurugan', role: 'Instructor', alt: false },
+              { initials: 'MG', name: 'Mudit Golchha', role: 'Shared class notes', alt: true }
+            ];
+            members.forEach((m) => {
+              const li = document.createElement('li');
+              li.className = 'member-item';
+              const av = document.createElement('span');
+              av.className = m.alt ? 'avatar avatar--secondary' : 'avatar';
+              av.setAttribute('aria-hidden', 'true');
+              av.textContent = m.initials;
+              const info = document.createElement('div');
+              const nm = document.createElement('div');
+              nm.style.fontWeight = '600';
+              nm.style.color = '#1C2430';
+              nm.textContent = m.name;
+              const rl = document.createElement('div');
+              rl.className = 'member-role';
+              rl.textContent = m.role;
+              info.appendChild(nm);
+              info.appendChild(rl);
+              li.appendChild(av);
+              li.appendChild(info);
+              list.appendChild(li);
+            });
+
+            const note = document.createElement('p');
+            note.style.marginTop = '0.9rem';
+            note.style.fontSize = '0.875rem';
+            note.textContent = 'The header count lists 6 members in this class. The remaining 4 roster entries are not present in this static HTML file.';
+            box.appendChild(list);
+            box.appendChild(note);
+            return box;
+          }
+        },
+        leaderboard: {
+          title: 'Leaderboard',
+          render() {
+            const p = document.createElement('p');
+            p.textContent = 'No quiz or assignment scores are recorded yet for FE class (CY-202). Rankings will appear once graded work is published.';
+            return p;
+          }
+        },
+        tuffy: {
+          title: 'Learn with Tuffy (Coming soon)',
+          render() {
+            // TODO: Wire Learn with Tuffy study assistant backend when API endpoint is ready.
+            const p = document.createElement('p');
+            p.textContent = 'The study assistant is not connected in this static HTML preview. Once enabled by your institute, you can ask questions about CY-202 notes here.';
+            return p;
+          }
+        },
+        playground: {
+          title: 'AI Playground (Coming soon)',
+          render() {
+            // TODO: Connect AI Playground interactive sandbox once backend is configured.
+            const p = document.createElement('p');
+            p.textContent = 'Interactive experiments are not wired up in this static preview. Check back once your instructor enables this module.';
+            return p;
+          }
+        },
+        feedback: {
+          title: 'Anonymous Feedback',
+          render: createFeedbackContent
+        },
+        attachment: {
+          title: 'Two-Port Networks 30 9 26.pptx',
+          render() {
+            const box = document.createElement('div');
+            const p1 = document.createElement('p');
+            p1.textContent = 'Format: PowerPoint slides (PPTX). Listed size: 12 MB. Shared by Mudit Golchha, 2 months ago.';
+            const p2 = document.createElement('p');
+            p2.textContent = 'The binary slide deck is not bundled inside this standalone HTML file. Link your institutional file server URL here to enable downloads.';
+            box.appendChild(p1);
+            box.appendChild(p2);
+            return box;
+          }
+        }
+      };
+
+      function openModal(key, triggerEl) {
+        const config = modalContentMap[key];
+        if (!config) return;
+        lastTrigger = triggerEl || document.activeElement;
+        modalTitle.textContent = config.title;
+        modalBody.innerHTML = '';
+        modalBody.appendChild(config.render());
+        modalBackdrop.classList.add('is-open');
+        modalBackdrop.setAttribute('aria-hidden', 'false');
+        document.body.style.overflow = 'hidden';
+        modalCloseBtn.focus();
+      }
+
+      function closeModal() {
+        modalBackdrop.classList.remove('is-open');
+        modalBackdrop.setAttribute('aria-hidden', 'true');
+        document.body.style.overflow = '';
+        if (lastTrigger && typeof lastTrigger.focus === 'function') {
+          lastTrigger.focus();
+        }
+      }
+
+      document.querySelectorAll('[data-modal-open]').forEach((btn) => {
+        btn.addEventListener('click', () => openModal(btn.dataset.modalOpen, btn));
+      });
+
+      modalCloseBtn.addEventListener('click', closeModal);
+      modalDoneBtn.addEventListener('click', closeModal);
+      modalBackdrop.addEventListener('click', (e) => {
+        if (e.target === modalBackdrop) closeModal();
+      });
+
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && modalBackdrop.classList.contains('is-open')) {
+          closeModal();
+        }
+      });
+    })();
+  </script>
+</body>
+</html>

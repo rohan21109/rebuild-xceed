@@ -1,0 +1,1863 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>FE class | Tuffy Campus</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'success': '#15803D',
+        'on-success': '#FFFFFF',
+        'success-container': '#DCFCE7',
+        'on-success-container': '#14532D',
+        'warning': '#A16207',
+        'on-warning': '#FFFFFF',
+        'warning-container': '#FEF9C3',
+        'on-warning-container': '#713F12',
+        'light-primary': '#903F00',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#C94A22',
+        'light-on-primary-container': '#FFF1EB',
+        'light-secondary': '#5B2A6E',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#713987',
+        'light-tertiary': '#0E2F36',
+        'light-surface': '#FFFFFF',
+        'light-surface-low': '#FBF8F3',
+        'light-surface-container': '#F4F1EC',
+        'light-surface-container-high': '#EBE6DE',
+        'light-surface-variant': '#FADDCE',
+        'light-on-surface': '#1B1C1A',
+        'light-on-surface-variant': '#5A5550',
+        'light-outline-variant': '#E5DFD6',
+        'light-error': '#BA1A1A',
+        'light-inverse-surface': '#1B1C1A',
+        'light-inverse-on-surface': '#FAF9F5'
+      },
+      fontFamily: {
+        'display': ['"Outfit"', 'sans-serif'],
+        'headline': ['"Outfit"', 'sans-serif'],
+        'title': ['"Outfit"', 'sans-serif'],
+        'body': ['"DM Sans"', 'sans-serif'],
+        'label': ['"DM Sans"', 'sans-serif'],
+        'mono': ['"Fira Code"', 'monospace']
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '20px',
+        'gutter-xl': '24px'
+      }
+    }
+  }
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400..700;1,9..40,400..700&amp;family=Fira+Code:wght@400..600&amp;family=Outfit:wght@500..700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+    [hidden] { display: none !important; }
+    button, a[href], input[type="range"], input[type="checkbox"], input[type="radio"], select { cursor: pointer; }
+    :focus-visible { outline: 2px solid #C94A22; outline-offset: 2px; }
+
+    body {
+      background: #EDE8E0;
+      color: #1B1C1A;
+    }
+
+    /* Dark theme overrides */
+    html.dark body { background: #0E1012; color: #EAE8E3; }
+    html.dark .studio-shell { background: #16181B !important; border-color: #2C2F36 !important; }
+    html.dark .center-pane { background: #16181B !important; }
+    html.dark .right-rail, html.dark #workspace-sidebar { background: #1D2024 !important; border-color: #2E323A !important; }
+    html.dark .card-surface { background: #1F2227 !important; border-color: #30343D !important; }
+    html.dark .card-soft { background: #262A30 !important; border-color: #353A44 !important; }
+    html.dark .text-ink { color: #F1EFEA !important; }
+    html.dark .text-ink-muted { color: #A6A39D !important; }
+    html.dark .border-warm { border-color: #30343D !important; }
+    html.dark .dark-cta-btn { background: #F1EFEA !important; color: #16181B !important; }
+    html.dark input, html.dark textarea, html.dark select {
+      background-color: #15171A !important;
+      color: #F1EFEA !important;
+      border-color: #383D47 !important;
+    }
+
+    /* === COLLAPSIBLE SIDEBAR (Exact rail + accordion + floating flyouts) === */
+    #workspace-sidebar {
+      position: relative;
+      transition: width 240ms cubic-bezier(0.22, 1, 0.36, 1), padding 240ms cubic-bezier(0.22, 1, 0.36, 1);
+      overflow: visible;
+    }
+    @media (min-width: 1024px) {
+      #workspace-sidebar {
+        width: 248px;
+        z-index: 25;
+      }
+      #workspace-sidebar.is-collapsed {
+        width: 78px;
+        padding-left: 12px;
+        padding-right: 12px;
+      }
+    }
+    .sidebar-collapse-btn {
+      position: absolute;
+      top: 42px;
+      right: -14px;
+      width: 28px;
+      height: 28px;
+      border-radius: 9999px;
+      background: #FFFFFF;
+      border: 1px solid #E5DFD6;
+      color: #5A5550;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 4px 12px rgba(27, 28, 26, 0.14);
+      z-index: 40;
+      transition: transform 180ms ease, background-color 140ms ease;
+    }
+    @media (min-width: 1024px) {
+      .sidebar-collapse-btn { display: inline-flex; }
+    }
+    .sidebar-collapse-btn:hover { background: #FADDCE; color: #903F00; }
+    html.dark .sidebar-collapse-btn { background: #262A30; border-color: #3A3F4A; color: #EAE8E3; }
+    #workspace-sidebar.is-collapsed .sidebar-collapse-btn .collapse-chevron { transform: rotate(180deg); }
+    .collapse-chevron { transition: transform 220ms ease; }
+
+    #workspace-sidebar.is-collapsed .sb-hide-collapsed { display: none !important; }
+    #workspace-sidebar.is-collapsed .sb-center-collapsed { justify-content: center !important; padding-left: 0 !important; padding-right: 0 !important; }
+    #workspace-sidebar.is-collapsed .sb-group-children { display: none !important; }
+    #workspace-sidebar.is-collapsed .sb-group-chevron { display: none !important; }
+    #workspace-sidebar.is-collapsed .sb-cta-card {
+      padding: 0 !important;
+      background: transparent !important;
+      border-color: transparent !important;
+      box-shadow: none !important;
+    }
+    #workspace-sidebar.is-collapsed .sb-cta-btn {
+      width: 44px;
+      height: 44px;
+      padding: 0 !important;
+      margin-inline: auto;
+      border-radius: 12px;
+    }
+
+    .sb-group-children {
+      margin-left: 20px;
+      padding-left: 12px;
+      border-left: 1.5px solid #E5DFD6;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+    html.dark .sb-group-children { border-left-color: #363B45; }
+    .sb-group-children[hidden] { display: none !important; }
+    .sb-group-toggle[aria-expanded="false"] .sb-group-chevron { transform: rotate(-90deg); }
+    .sb-group-chevron { transition: transform 180ms ease; }
+
+    .sb-group { position: relative; }
+    .sb-flyout {
+      position: absolute;
+      left: calc(100% + 14px);
+      top: 0;
+      min-width: 196px;
+      padding: 8px;
+      border-radius: 14px;
+      background: rgba(255, 255, 255, 0.97);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid #E5DFD6;
+      box-shadow: 0 16px 36px rgba(27, 28, 26, 0.16);
+      z-index: 60;
+      display: none;
+      flex-direction: column;
+      gap: 2px;
+    }
+    html.dark .sb-flyout {
+      background: rgba(29, 32, 36, 0.97);
+      border-color: #363B45;
+      box-shadow: 0 16px 36px rgba(0, 0, 0, 0.5);
+    }
+    #workspace-sidebar.is-collapsed .sb-group:hover .sb-flyout,
+    #workspace-sidebar.is-collapsed .sb-group:focus-within .sb-flyout,
+    #workspace-sidebar.is-collapsed .sb-group.flyout-open .sb-flyout {
+      display: flex;
+    }
+    .sb-flyout::before {
+      content: "";
+      position: absolute;
+      left: -14px;
+      top: 0;
+      bottom: 0;
+      width: 14px;
+    }
+    .sb-scroll-area {
+      overflow-y: auto;
+      overflow-x: visible;
+      scrollbar-width: none;
+    }
+    .sb-scroll-area::-webkit-scrollbar { display: none; }
+    #workspace-sidebar.is-collapsed .sb-scroll-area { overflow: visible; }
+
+    /* Soft elevated cards matching studio look */
+    .studio-shadow {
+      box-shadow: 0 8px 24px rgba(27, 28, 26, 0.045);
+    }
+    .stream-stripe-pinned { border-left: 4px solid #C94A22; }
+    .stream-stripe-material { border-left: 4px solid #4CA6B0; }
+    .stream-stripe-announce { border-left: 4px solid #5B2A6E; }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; }
+    }
+  </style>
+</head>
+<body class="font-body antialiased lg:p-5">
+
+  <!-- Mobile Top Header -->
+  <header class="lg:hidden flex items-center justify-between px-4 py-3 bg-[#FBF8F3] border-b border-warm sticky top-0 z-30 right-rail">
+    <div class="flex items-center gap-2.5">
+      <button id="mobile-menu-btn" type="button" aria-label="Open course navigation" aria-expanded="false" class="inline-flex items-center justify-center w-10 h-10 rounded-xl bg-white border border-warm text-ink card-surface">
+        <span class="material-symbols-outlined text-xl" aria-hidden="true">menu</span>
+      </button>
+      <div class="flex items-center gap-2">
+        <span class="w-7 h-7 rounded-lg bg-[#C94A22] text-white font-display font-bold text-sm flex items-center justify-center">T</span>
+        <span class="font-headline font-semibold text-base text-ink">Tuffy Campus</span>
+      </div>
+    </div>
+    <div class="flex items-center gap-2">
+      <button id="theme-toggle-btn-mobile" type="button" aria-label="Toggle dark mode" class="inline-flex items-center justify-center w-10 h-10 rounded-xl bg-white border border-warm text-ink card-surface">
+        <span class="theme-icon-glyph material-symbols-outlined text-lg" aria-hidden="true">dark_mode</span>
+      </button>
+      <span class="font-mono text-xs font-semibold text-[#903F00] bg-[#FADDCE] px-2.5 py-1 rounded-md">CY-202</span>
+    </div>
+  </header>
+
+  <div id="sidebar-backdrop" hidden class="lg:hidden fixed inset-0 bg-black/40 z-30"></div>
+
+  <!-- 3-COLUMN STUDIO CAMPUS SHELL -->
+  <div class="studio-shell max-w-[1440px] mx-auto bg-white lg:rounded-[28px] border border-[#E5DFD6] shadow-[0_24px_60px_rgba(27,28,26,0.09)] flex flex-col lg:flex-row min-h-[calc(100vh-2.5rem)] lg:overflow-visible overflow-hidden">
+
+    <!-- 1. COLLAPSIBLE LEFT SIDEBAR (Same rail + accordions + flyouts) -->
+    <aside id="workspace-sidebar" aria-label="Course navigation" class="hidden lg:flex lg:flex-col lg:shrink-0 bg-[#FBF8F3] border-r border-warm p-5 gap-5 lg:rounded-l-[28px]">
+      <button id="sidebar-collapse-btn" type="button" class="sidebar-collapse-btn" aria-label="Collapse sidebar" aria-expanded="true" title="Collapse or expand sidebar">
+        <span class="material-symbols-outlined collapse-chevron" style="font-size: 18px;" aria-hidden="true">chevron_left</span>
+      </button>
+
+      <!-- Brand mark -->
+      <div class="sb-center-collapsed flex items-center gap-2.5 px-1">
+        <div class="w-8 h-8 rounded-lg bg-[#C94A22] text-white flex items-center justify-center font-headline font-bold text-base shrink-0">T</div>
+        <span class="sb-hide-collapsed font-headline font-bold text-lg tracking-tight text-ink">Tuffy Campus</span>
+      </div>
+
+      <!-- Profile block (matching reference sidebar) -->
+      <div class="sb-center-collapsed flex flex-col items-center text-center gap-2 py-2 border-b border-warm">
+        <div class="w-14 h-14 rounded-full bg-[#5B2A6E] text-white flex items-center justify-center font-headline font-semibold text-lg ring-4 ring-[#F4F1EC] shrink-0" title="Aarav Rao">AR</div>
+        <div class="sb-hide-collapsed">
+          <p class="font-headline font-semibold text-[15px] text-ink leading-tight">Aarav Rao</p>
+          <p class="font-mono text-[11px] text-ink-muted mt-0.5">B.Tech · Sec A5</p>
+        </div>
+      </div>
+
+      <!-- Accordion + Flyout Nav -->
+      <nav class="sb-scroll-area flex flex-col gap-3 flex-1" aria-label="Classroom modules">
+        <span class="sb-hide-collapsed px-2 font-label text-[11px] uppercase tracking-wider text-ink-muted">Main</span>
+
+        <!-- Group 1: Coursework -->
+        <div class="sb-group flex flex-col gap-1" data-group="coursework">
+          <button type="button" class="sb-group-toggle sb-center-collapsed flex items-center justify-between px-2.5 py-2 rounded-xl bg-white border border-warm text-ink hover:bg-[#F4F1EC] font-label text-sm font-semibold card-surface transition-colors" aria-expanded="true" aria-label="Coursework">
+            <span class="flex items-center gap-2.5">
+              <span class="material-symbols-outlined text-[20px] text-[#C94A22]" aria-hidden="true">dashboard</span>
+              <span class="sb-hide-collapsed">Coursework</span>
+            </span>
+            <span class="material-symbols-outlined sb-group-chevron text-[18px] text-ink-muted" aria-hidden="true">expand_more</span>
+          </button>
+          <div class="sb-group-children">
+            <a href="#stream" aria-current="page" class="flex items-center justify-between px-2.5 py-1.5 rounded-lg bg-[#FADDCE]/70 text-[#903F00] font-label text-[13.5px] font-semibold">
+              <span>Stream</span>
+              <span class="font-mono text-xs">6</span>
+            </a>
+            <a href="#material" class="px-2.5 py-1.5 rounded-lg text-ink-muted hover:text-ink hover:bg-[#F4F1EC] font-label text-[13.5px]">Notes Library</a>
+            <a href="#shorts" class="px-2.5 py-1.5 rounded-lg text-ink-muted hover:text-ink hover:bg-[#F4F1EC] font-label text-[13.5px]">Shorts</a>
+            <a href="#tutorials" class="px-2.5 py-1.5 rounded-lg text-ink-muted hover:text-ink hover:bg-[#F4F1EC] font-label text-[13.5px]">Tutorials</a>
+          </div>
+          <div class="sb-flyout" role="menu" aria-label="Coursework submenu">
+            <span class="px-2.5 py-1 font-label text-[11px] uppercase tracking-wider text-ink-muted">Coursework</span>
+            <a href="#stream" class="flex items-center justify-between px-2.5 py-1.5 rounded-lg hover:bg-[#FADDCE]/60 text-ink font-label text-[13.5px]"><span>Stream</span><span class="font-mono text-xs">6</span></a>
+            <a href="#material" class="px-2.5 py-1.5 rounded-lg hover:bg-[#FADDCE]/60 text-ink font-label text-[13.5px]">Notes Library</a>
+            <a href="#shorts" class="px-2.5 py-1.5 rounded-lg hover:bg-[#FADDCE]/60 text-ink font-label text-[13.5px]">Shorts</a>
+            <a href="#tutorials" class="px-2.5 py-1.5 rounded-lg hover:bg-[#FADDCE]/60 text-ink font-label text-[13.5px]">Tutorials</a>
+          </div>
+        </div>
+
+        <!-- Group 2: Practice & Assess -->
+        <div class="sb-group flex flex-col gap-1" data-group="practice">
+          <button type="button" class="sb-group-toggle sb-center-collapsed flex items-center justify-between px-2.5 py-2 rounded-xl text-ink hover:bg-[#F4F1EC] font-label text-sm font-medium transition-colors" aria-expanded="false" aria-label="Practice and Assess">
+            <span class="flex items-center gap-2.5">
+              <span class="material-symbols-outlined text-[20px] text-ink-muted" aria-hidden="true">assignment</span>
+              <span class="sb-hide-collapsed">Practice &amp; Assess</span>
+            </span>
+            <span class="material-symbols-outlined sb-group-chevron text-[18px] text-ink-muted" aria-hidden="true">expand_more</span>
+          </button>
+          <div class="sb-group-children" hidden>
+            <a href="#assignments" class="px-2.5 py-1.5 rounded-lg text-ink-muted hover:text-ink hover:bg-[#F4F1EC] font-label text-[13.5px]">Assignments</a>
+            <a href="#quizzes" class="px-2.5 py-1.5 rounded-lg text-ink-muted hover:text-ink hover:bg-[#F4F1EC] font-label text-[13.5px]">Quizzes</a>
+            <a href="#coding" class="px-2.5 py-1.5 rounded-lg text-ink-muted hover:text-ink hover:bg-[#F4F1EC] font-label text-[13.5px]">Coding</a>
+            <a href="#forms" class="px-2.5 py-1.5 rounded-lg text-ink-muted hover:text-ink hover:bg-[#F4F1EC] font-label text-[13.5px]">Forms</a>
+          </div>
+          <div class="sb-flyout" role="menu" aria-label="Practice submenu">
+            <span class="px-2.5 py-1 font-label text-[11px] uppercase tracking-wider text-ink-muted">Practice &amp; Assess</span>
+            <a href="#assignments" class="px-2.5 py-1.5 rounded-lg hover:bg-[#FADDCE]/60 text-ink font-label text-[13.5px]">Assignments</a>
+            <a href="#quizzes" class="px-2.5 py-1.5 rounded-lg hover:bg-[#FADDCE]/60 text-ink font-label text-[13.5px]">Quizzes</a>
+            <a href="#coding" class="px-2.5 py-1.5 rounded-lg hover:bg-[#FADDCE]/60 text-ink font-label text-[13.5px]">Coding</a>
+            <a href="#forms" class="px-2.5 py-1.5 rounded-lg hover:bg-[#FADDCE]/60 text-ink font-label text-[13.5px]">Forms</a>
+          </div>
+        </div>
+
+        <!-- Group 3: Collaborate -->
+        <div class="sb-group flex flex-col gap-1" data-group="collaborate">
+          <button type="button" class="sb-group-toggle sb-center-collapsed flex items-center justify-between px-2.5 py-2 rounded-xl text-ink hover:bg-[#F4F1EC] font-label text-sm font-medium transition-colors" aria-expanded="false" aria-label="Collaborate">
+            <span class="flex items-center gap-2.5">
+              <span class="material-symbols-outlined text-[20px] text-ink-muted" aria-hidden="true">forum</span>
+              <span class="sb-hide-collapsed">Collaborate</span>
+            </span>
+            <span class="material-symbols-outlined sb-group-chevron text-[18px] text-ink-muted" aria-hidden="true">expand_more</span>
+          </button>
+          <div class="sb-group-children" hidden>
+            <a href="#forum" class="px-2.5 py-1.5 rounded-lg text-ink-muted hover:text-ink hover:bg-[#F4F1EC] font-label text-[13.5px]">Forum</a>
+            <a href="#grades" class="px-2.5 py-1.5 rounded-lg text-ink-muted hover:text-ink hover:bg-[#F4F1EC] font-label text-[13.5px]">Grades</a>
+            <a href="#feedback" class="px-2.5 py-1.5 rounded-lg text-ink-muted hover:text-ink hover:bg-[#F4F1EC] font-label text-[13.5px]">Anonymous Feedback</a>
+          </div>
+          <div class="sb-flyout" role="menu" aria-label="Collaborate submenu">
+            <span class="px-2.5 py-1 font-label text-[11px] uppercase tracking-wider text-ink-muted">Collaborate</span>
+            <a href="#forum" class="px-2.5 py-1.5 rounded-lg hover:bg-[#FADDCE]/60 text-ink font-label text-[13.5px]">Forum</a>
+            <a href="#grades" class="px-2.5 py-1.5 rounded-lg hover:bg-[#FADDCE]/60 text-ink font-label text-[13.5px]">Grades</a>
+            <a href="#feedback" class="px-2.5 py-1.5 rounded-lg hover:bg-[#FADDCE]/60 text-ink font-label text-[13.5px]">Anonymous Feedback</a>
+          </div>
+        </div>
+
+        <!-- AI Playground shortcut -->
+        <div class="sb-group pt-1">
+          <a href="#ai-playground" title="AI Playground" aria-label="AI Playground" class="sb-center-collapsed flex items-center gap-2.5 px-2.5 py-2 rounded-xl bg-white border border-warm text-[#5B2A6E] hover:bg-[#F4F1EC] font-label text-sm font-semibold card-surface">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">auto_awesome</span>
+            <span class="sb-hide-collapsed">AI Playground</span>
+          </a>
+          <div class="sb-flyout" role="menu">
+            <a href="#ai-playground" class="px-2.5 py-1.5 rounded-lg hover:bg-[#FADDCE]/60 text-[#5B2A6E] font-label text-[13.5px] font-semibold">Open AI Playground</a>
+          </div>
+        </div>
+
+        <!-- Class roster preview -->
+        <div class="sb-hide-collapsed flex flex-col gap-1.5 pt-3 mt-1 border-t border-warm">
+          <span class="px-2 font-label text-[11px] uppercase tracking-wider text-ink-muted">Class</span>
+          <button type="button" class="sb-open-people flex items-center gap-2.5 px-2 py-1 rounded-lg hover:bg-[#F4F1EC] text-left">
+            <span class="w-6 h-6 rounded-full bg-[#FADDCE] text-[#903F00] flex items-center justify-center font-label text-[11px] font-bold shrink-0">DH</span>
+            <span class="font-body text-xs text-ink truncate">Dr Harimurugan</span>
+          </button>
+          <button type="button" class="sb-open-people flex items-center gap-2.5 px-2 py-1 rounded-lg hover:bg-[#F4F1EC] text-left">
+            <span class="w-6 h-6 rounded-full bg-[#9AD0D6] text-[#0E2F36] flex items-center justify-center font-label text-[11px] font-bold shrink-0">MG</span>
+            <span class="font-body text-xs text-ink truncate">Mudit Golchha</span>
+          </button>
+        </div>
+      </nav>
+
+      <!-- Bottom Quick-Action Card (collapses to + square) -->
+      <div class="sb-cta-card rounded-2xl bg-white border border-warm p-3.5 flex flex-col items-center text-center gap-1 card-surface">
+        <span class="sb-hide-collapsed font-headline font-semibold text-sm text-ink">Quick post</span>
+        <span class="sb-hide-collapsed font-body text-xs text-ink-muted">Share an update with CY-202</span>
+        <button id="sb-new-post-btn" type="button" aria-label="Add new post" class="sb-cta-btn mt-1.5 w-full inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl bg-[#C94A22] text-white hover:bg-[#A83B19] font-label text-xs font-semibold transition-colors">
+          <span class="material-symbols-outlined text-[18px]" aria-hidden="true">add</span>
+          <span class="sb-hide-collapsed">Add New Post</span>
+        </button>
+      </div>
+    </aside>
+
+    <!-- 2. CENTER WORKSPACE PANEL (White studio canvas) -->
+    <main class="center-pane flex-1 min-w-0 bg-white p-5 sm:p-7 lg:p-8 flex flex-col gap-7">
+
+      <!-- Top Studio Header -->
+      <header class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div>
+          <div class="flex flex-wrap items-center gap-2 mb-1">
+            <span class="font-mono text-xs font-semibold text-[#903F00] bg-[#FADDCE] px-2 py-0.5 rounded">CY-202</span>
+            <span class="font-mono text-xs text-ink-muted bg-[#F4F1EC] px-2 py-0.5 rounded card-soft">RCA (DC-I)</span>
+            <span class="font-body text-xs text-ink-muted">Sem B.Tech-BT+MCE-SectionA5</span>
+          </div>
+          <h1 class="font-display font-bold text-2xl sm:text-[28px] text-ink tracking-tight leading-tight">FE class, Aarav</h1>
+          <p class="font-body text-sm text-ink-muted mt-0.5">Instructor: Dr Harimurugan · 6 items listed</p>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2.5">
+          <button id="top-search-toggle" type="button" aria-label="Focus stream search" title="Search class" class="inline-flex items-center justify-center w-10 h-10 rounded-xl bg-[#F4F1EC] hover:bg-[#EBE6DE] text-ink card-soft transition-colors">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">search</span>
+          </button>
+          <button id="theme-toggle-btn" type="button" aria-label="Toggle dark mode" title="Toggle dark mode" class="hidden lg:inline-flex items-center justify-center w-10 h-10 rounded-xl bg-[#F4F1EC] hover:bg-[#EBE6DE] text-ink card-soft transition-colors">
+            <span id="theme-toggle-icon" class="theme-icon-glyph material-symbols-outlined text-[20px]" aria-hidden="true">dark_mode</span>
+          </button>
+          <button id="top-new-post-btn" type="button" class="dark-cta-btn inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#1B1C1A] text-white hover:opacity-90 font-label text-sm font-semibold transition-opacity">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">add</span>
+            <span>Add New Post</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- 3 SIGNATURE COLORED COURSE CARDS (Plum, Soft Aqua, Coral Terracotta) -->
+      <section aria-label="Course highlights" class="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <!-- Card 1: Deep Plum -->
+        <button type="button" data-nav-target="stream" class="text-left rounded-2xl bg-[#5B2A6E] text-white p-5 flex flex-col justify-between min-h-[156px] hover:translate-y-[-2px] transition-transform studio-shadow">
+          <div class="flex items-center justify-between">
+            <div class="flex -space-x-2">
+              <span class="w-7 h-7 rounded-full bg-white text-[#5B2A6E] font-label text-xs font-bold flex items-center justify-center ring-2 ring-[#5B2A6E]">DH</span>
+              <span class="w-7 h-7 rounded-full bg-[#FADDCE] text-[#903F00] font-label text-xs font-bold flex items-center justify-center ring-2 ring-[#5B2A6E]">MG</span>
+              <span class="w-7 h-7 rounded-full bg-[#1B1C1A] text-white font-mono text-[11px] font-bold flex items-center justify-center ring-2 ring-[#5B2A6E]">6</span>
+            </div>
+            <span class="material-symbols-outlined text-white/80 text-xl" aria-hidden="true">dynamic_feed</span>
+          </div>
+          <div class="mt-4">
+            <h2 class="font-headline font-semibold text-lg leading-snug">Class Stream &amp; Updates</h2>
+            <p class="font-mono text-xs text-white/85 mt-1">3 posts · 1 pinned</p>
+            <div class="mt-2.5 h-1.5 w-full rounded-full bg-white/25 overflow-hidden">
+              <div class="h-full w-3/4 rounded-full bg-white"></div>
+            </div>
+          </div>
+        </button>
+
+        <!-- Card 2: Soft Aqua (verified high-contrast dark teal ink) -->
+        <button type="button" data-nav-target="material" class="text-left rounded-2xl bg-[#9AD0D6] text-[#0E2F36] p-5 flex flex-col justify-between min-h-[156px] hover:translate-y-[-2px] transition-transform studio-shadow">
+          <div class="flex items-center justify-between">
+            <span class="px-2.5 py-1 rounded-md bg-white/75 font-mono text-xs font-bold text-[#0E2F36]">PPTX · 12 MB</span>
+            <span class="material-symbols-outlined text-[#0E2F36]/80 text-xl" aria-hidden="true">menu_book</span>
+          </div>
+          <div class="mt-4">
+            <h2 class="font-headline font-semibold text-lg leading-snug">Two-Port Networks</h2>
+            <p class="font-mono text-xs text-[#0E2F36]/85 mt-1">Lecture slides · Mudit Golchha</p>
+            <div class="mt-2.5 h-1.5 w-full rounded-full bg-[#0E2F36]/20 overflow-hidden">
+              <div class="h-full w-1/2 rounded-full bg-[#0E2F36]"></div>
+            </div>
+          </div>
+        </button>
+
+        <!-- Card 3: Warm Terracotta -->
+        <button type="button" data-nav-target="coding" class="text-left rounded-2xl bg-[#C94A22] text-white p-5 flex flex-col justify-between min-h-[156px] hover:translate-y-[-2px] transition-transform studio-shadow">
+          <div class="flex items-center justify-between">
+            <span class="px-2.5 py-1 rounded-md bg-black/20 font-mono text-xs font-semibold text-white">Interactive Lab</span>
+            <span class="material-symbols-outlined text-white/90 text-xl" aria-hidden="true">code</span>
+          </div>
+          <div class="mt-4">
+            <h2 class="font-headline font-semibold text-lg leading-snug">Z &amp; ABCD Network Lab</h2>
+            <p class="font-mono text-xs text-white/90 mt-1">Live T-network solver</p>
+            <div class="mt-2.5 h-1.5 w-full rounded-full bg-white/25 overflow-hidden">
+              <div class="h-full w-4/5 rounded-full bg-white"></div>
+            </div>
+          </div>
+        </button>
+      </section>
+
+      <!-- CENTER TWO-COLUMN WORKSPACE -->
+      <div class="grid grid-cols-1 xl:grid-cols-12 gap-6 items-start">
+
+        <!-- LEFT 7 COLS: Active Module Content (Stream by default) -->
+        <div class="xl:col-span-7 flex flex-col gap-4">
+
+          <!-- VIEW: STREAM -->
+          <section id="view-stream" data-view="stream" class="module-view flex flex-col gap-4" aria-label="Class stream">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <h2 class="font-headline font-semibold text-lg text-ink">Class stream</h2>
+              <div class="flex flex-wrap gap-1.5" role="group" aria-label="Filter stream">
+                <button data-filter="all" aria-pressed="true" type="button" class="stream-filter-btn px-3 py-1 rounded-full bg-[#1B1C1A] text-white font-label text-xs font-medium">All</button>
+                <button data-filter="pinned" aria-pressed="false" type="button" class="stream-filter-btn px-3 py-1 rounded-full bg-[#F4F1EC] text-ink font-label text-xs font-medium card-soft">Pinned</button>
+                <button data-filter="materials" aria-pressed="false" type="button" class="stream-filter-btn px-3 py-1 rounded-full bg-[#F4F1EC] text-ink font-label text-xs font-medium card-soft">Materials</button>
+                <button data-filter="saved" aria-pressed="false" type="button" class="stream-filter-btn px-3 py-1 rounded-full bg-[#F4F1EC] text-ink font-label text-xs font-medium card-soft">Saved</button>
+              </div>
+            </div>
+
+            <!-- Inline Search -->
+            <form id="stream-search-form" role="search" class="flex items-center gap-2 px-3 py-2 rounded-xl bg-[#FBF8F3] border border-warm card-soft">
+              <span class="material-symbols-outlined text-ink-muted text-[18px]" aria-hidden="true">search</span>
+              <input id="stream-search-input" type="search" aria-label="Search posts" placeholder="Search announcements, slides, or authors..." class="w-full bg-transparent border-0 p-0 text-sm text-ink placeholder:text-ink-muted focus:ring-0">
+            </form>
+
+            <!-- Collapsible New Post Composer -->
+            <form id="new-post-form" hidden class="rounded-2xl bg-[#FBF8F3] border border-warm p-4 flex flex-col gap-3 card-surface">
+              <div class="flex flex-wrap items-center gap-3">
+                <select id="new-post-category" aria-label="Post category" class="rounded-lg border border-warm px-2.5 py-1.5 text-xs font-medium bg-white">
+                  <option value="announcements">Announcement</option>
+                  <option value="materials">Material</option>
+                </select>
+                <label class="inline-flex items-center gap-1.5 text-xs font-medium text-ink">
+                  <input id="new-post-pin" type="checkbox" class="rounded">
+                  <span>Pin to top</span>
+                </label>
+              </div>
+              <textarea id="new-post-body" rows="3" placeholder="Share an update, reminder, or question..." class="w-full rounded-xl border border-warm p-2.5 text-sm bg-white"></textarea>
+              <p id="new-post-error" hidden class="text-xs font-semibold text-[#BA1A1A]"></p>
+              <div class="flex justify-end gap-2">
+                <button id="cancel-composer-btn" type="button" class="px-3 py-1.5 rounded-lg border border-warm text-xs font-semibold text-ink">Cancel</button>
+                <button type="submit" class="px-3.5 py-1.5 rounded-lg bg-[#C94A22] text-white text-xs font-semibold">Publish</button>
+              </div>
+            </form>
+
+            <!-- Feed Cards -->
+            <div id="stream-feed" class="flex flex-col gap-3.5">
+              <!-- Post 1 -->
+              <article data-post-category="pinned announcements" class="stream-post stream-stripe-pinned rounded-2xl bg-white border border-warm p-4 studio-shadow card-surface flex flex-col gap-3">
+                <div class="flex items-center justify-between gap-2">
+                  <div class="flex items-center gap-3">
+                    <span class="w-9 h-9 rounded-full bg-[#FADDCE] text-[#903F00] font-headline font-bold text-sm flex items-center justify-center shrink-0">DH</span>
+                    <div>
+                      <h3 class="font-headline font-semibold text-[15px] text-ink leading-tight">Dr Harimurugan</h3>
+                      <span class="font-body text-xs text-ink-muted">4 months ago</span>
+                    </div>
+                  </div>
+                  <span class="px-2 py-0.5 rounded bg-[#FADDCE] text-[#903F00] font-label text-[11px] font-semibold">Pinned</span>
+                </div>
+                <p class="font-body text-sm text-ink">Test to check the email notification</p>
+                <footer class="pt-2.5 border-t border-warm flex flex-col gap-2.5">
+                  <div class="flex flex-wrap items-center gap-2">
+                    <button type="button" class="like-btn inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[#F4F1EC] text-ink text-xs font-medium card-soft">
+                      <span class="material-symbols-outlined text-[15px]" aria-hidden="true">thumb_up</span>
+                      <span>Like</span>
+                      <span class="like-count font-mono">4</span>
+                    </button>
+                    <button type="button" class="comment-toggle-btn inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[#F4F1EC] text-ink text-xs font-medium card-soft">
+                      <span class="material-symbols-outlined text-[15px]" aria-hidden="true">chat_bubble_outline</span>
+                      <span>Comment</span>
+                    </button>
+                  </div>
+                  <div class="comment-drawer hidden rounded-xl bg-[#FBF8F3] p-3 flex flex-col gap-2 card-soft">
+                    <form class="quick-reply-form flex gap-2">
+                      <input type="text" placeholder="Write a comment..." class="flex-1 rounded-lg border border-warm px-2.5 py-1.5 text-xs bg-white">
+                      <button type="submit" class="px-3 py-1.5 rounded-lg bg-[#C94A22] text-white text-xs font-semibold">Post</button>
+                    </form>
+                  </div>
+                </footer>
+              </article>
+
+              <!-- Post 2 -->
+              <article data-post-category="materials" class="stream-post stream-stripe-material rounded-2xl bg-white border border-warm p-4 studio-shadow card-surface flex flex-col gap-3">
+                <div class="flex items-center justify-between gap-2">
+                  <div class="flex items-center gap-3">
+                    <span class="w-9 h-9 rounded-full bg-[#9AD0D6] text-[#0E2F36] font-headline font-bold text-sm flex items-center justify-center shrink-0">MG</span>
+                    <div>
+                      <h3 class="font-headline font-semibold text-[15px] text-ink leading-tight">Mudit Golchha</h3>
+                      <span class="font-body text-xs text-ink-muted">2 months ago</span>
+                    </div>
+                  </div>
+                  <span class="px-2 py-0.5 rounded bg-[#E0F2F4] text-[#0E2F36] font-label text-[11px] font-semibold">Material</span>
+                </div>
+                <p class="font-body text-sm text-ink">Hello students this is todays class notes please go through them</p>
+                <div class="rounded-xl bg-[#FBF8F3] border border-warm p-3 flex flex-wrap items-center justify-between gap-2 card-soft">
+                  <div class="flex items-center gap-2.5 min-w-0">
+                    <span class="w-9 h-9 rounded-lg bg-[#FADDCE] text-[#903F00] flex items-center justify-center shrink-0">
+                      <span class="material-symbols-outlined text-[19px]" aria-hidden="true">co_present</span>
+                    </span>
+                    <div class="min-w-0">
+                      <p class="font-title font-semibold text-[13px] text-ink truncate">Two-Port Networks 30 9 26.pptx</p>
+                      <p class="font-mono text-[11px] text-ink-muted">Slides · 12 MB</p>
+                    </div>
+                  </div>
+                  <div class="flex items-center gap-1.5">
+                    <button type="button" class="tuffy-explain-btn px-2.5 py-1.5 rounded-lg bg-white border border-warm text-[#5B2A6E] text-xs font-semibold card-surface">Summarize</button>
+                    <button type="button" aria-label="Download Two-Port Networks 30 9 26.pptx" class="open-file-modal-btn w-8 h-8 rounded-lg bg-[#C94A22] text-white flex items-center justify-center">
+                      <span class="material-symbols-outlined text-[17px]" aria-hidden="true">download</span>
+                    </button>
+                  </div>
+                </div>
+                <footer class="pt-2.5 border-t border-warm flex flex-col gap-2.5">
+                  <div class="flex flex-wrap items-center gap-2">
+                    <button type="button" class="like-btn inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[#F4F1EC] text-ink text-xs font-medium card-soft">
+                      <span class="material-symbols-outlined text-[15px]" aria-hidden="true">thumb_up</span>
+                      <span>Like</span>
+                      <span class="like-count font-mono">18</span>
+                    </button>
+                    <button type="button" class="comment-toggle-btn inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[#F4F1EC] text-ink text-xs font-medium card-soft">
+                      <span class="material-symbols-outlined text-[15px]" aria-hidden="true">chat_bubble_outline</span>
+                      <span>Comment (1)</span>
+                    </button>
+                  </div>
+                  <div class="comment-drawer hidden rounded-xl bg-[#FBF8F3] p-3 flex flex-col gap-2 card-soft">
+                    <div class="flex items-start gap-2">
+                      <span class="w-6 h-6 rounded-full bg-[#FADDCE] text-[#903F00] font-label text-[11px] font-bold flex items-center justify-center shrink-0">RS</span>
+                      <div class="text-xs">
+                        <span class="font-semibold text-ink">Riya Sharma · 2 months ago</span>
+                        <p class="text-ink-muted">Slide 14 has the Z-to-Y conversion matrix we need for Tutorial 3.</p>
+                      </div>
+                    </div>
+                    <form class="quick-reply-form flex gap-2">
+                      <input type="text" placeholder="Write a comment..." class="flex-1 rounded-lg border border-warm px-2.5 py-1.5 text-xs bg-white">
+                      <button type="submit" class="px-3 py-1.5 rounded-lg bg-[#C94A22] text-white text-xs font-semibold">Post</button>
+                    </form>
+                  </div>
+                </footer>
+              </article>
+
+              <!-- Post 3 -->
+              <article data-post-category="announcements" class="stream-post stream-stripe-announce rounded-2xl bg-white border border-warm p-4 studio-shadow card-surface flex flex-col gap-3">
+                <div class="flex items-center justify-between gap-2">
+                  <div class="flex items-center gap-3">
+                    <span class="w-9 h-9 rounded-full bg-[#FADDCE] text-[#903F00] font-headline font-bold text-sm flex items-center justify-center shrink-0">DH</span>
+                    <div>
+                      <h3 class="font-headline font-semibold text-[15px] text-ink leading-tight">Dr Harimurugan</h3>
+                      <span class="font-body text-xs text-ink-muted">2 weeks ago</span>
+                    </div>
+                  </div>
+                  <span class="px-2 py-0.5 rounded bg-[#F3E8F7] text-[#5B2A6E] font-label text-[11px] font-semibold">Announcement</span>
+                </div>
+                <p class="font-body text-sm text-ink">Two-Port Z &amp; Y parameter practice problems are live under Tutorials. Complete sets 1-4 before Friday's quiz.</p>
+                <footer class="pt-2.5 border-t border-warm flex flex-col gap-2.5">
+                  <div class="flex flex-wrap items-center gap-2">
+                    <button type="button" class="like-btn inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[#F4F1EC] text-ink text-xs font-medium card-soft">
+                      <span class="material-symbols-outlined text-[15px]" aria-hidden="true">thumb_up</span>
+                      <span>Like</span>
+                      <span class="like-count font-mono">11</span>
+                    </button>
+                    <button type="button" class="comment-toggle-btn inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[#F4F1EC] text-ink text-xs font-medium card-soft">
+                      <span class="material-symbols-outlined text-[15px]" aria-hidden="true">chat_bubble_outline</span>
+                      <span>Comment</span>
+                    </button>
+                  </div>
+                  <div class="comment-drawer hidden rounded-xl bg-[#FBF8F3] p-3 flex flex-col gap-2 card-soft">
+                    <form class="quick-reply-form flex gap-2">
+                      <input type="text" placeholder="Write a comment..." class="flex-1 rounded-lg border border-warm px-2.5 py-1.5 text-xs bg-white">
+                      <button type="submit" class="px-3 py-1.5 rounded-lg bg-[#C94A22] text-white text-xs font-semibold">Post</button>
+                    </form>
+                  </div>
+                </footer>
+              </article>
+
+              <!-- Empty Stream State -->
+              <div id="empty-stream-state" hidden class="rounded-2xl bg-[#FBF8F3] border border-warm p-6 text-center flex flex-col items-center gap-2 card-soft">
+                <span class="material-symbols-outlined text-3xl text-ink-muted" aria-hidden="true">search_off</span>
+                <p class="font-headline font-semibold text-base text-ink">No matching posts</p>
+                <p class="font-body text-xs text-ink-muted">Try clearing your search or switching back to All.</p>
+                <button id="clear-stream-filters-btn" type="button" class="mt-1 px-3 py-1.5 rounded-lg bg-white border border-warm text-xs font-semibold text-ink card-surface">Reset filters</button>
+              </div>
+            </div>
+          </section>
+
+          <!-- VIEW: COLLABORATIVE NOTES LIBRARY -->
+          <section id="view-material" data-view="material" hidden class="module-view rounded-2xl bg-white border border-warm p-5 studio-shadow card-surface flex flex-col gap-4" aria-label="Collaborative Notes Library">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h2 class="font-headline font-semibold text-lg text-ink">Collaborative Notes Library</h2>
+                <p class="font-body text-xs text-ink-muted">Upload study notes, organize by subject &amp; semester, rate resources, and maintain past question papers.</p>
+              </div>
+              <button id="toggle-upload-note-btn" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#C94A22] text-white text-xs font-semibold hover:bg-[#A83B19] transition-colors">
+                <span class="material-symbols-outlined text-[16px]" aria-hidden="true">upload_file</span>
+                <span>Upload Note / Paper</span>
+              </button>
+            </div>
+
+            <!-- Collapsible Upload Form -->
+            <form id="add-material-form" hidden class="rounded-2xl bg-[#FBF8F3] border border-warm p-4 flex flex-col gap-3 card-soft" novalidate>
+              <div class="flex items-center justify-between">
+                <h3 class="font-headline font-semibold text-sm text-ink">Contribute to repository (saved locally)</h3>
+                <button id="cancel-upload-note-btn" type="button" class="text-xs font-semibold text-ink-muted hover:text-ink">Cancel</button>
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                <div>
+                  <label for="mat-title-input" class="block text-[11px] font-semibold text-ink mb-1">Resource title</label>
+                  <input id="mat-title-input" type="text" placeholder="e.g., CY-202 End-Sem Paper 2025" class="w-full rounded-lg border border-warm px-3 py-2 text-xs bg-white">
+                </div>
+                <div>
+                  <label for="mat-author-input" class="block text-[11px] font-semibold text-ink mb-1">Contributor</label>
+                  <input id="mat-author-input" type="text" value="Aarav Rao" class="w-full rounded-lg border border-warm px-3 py-2 text-xs bg-white">
+                </div>
+                <div>
+                  <label for="mat-subject-input" class="block text-[11px] font-semibold text-ink mb-1">Subject</label>
+                  <select id="mat-subject-input" class="w-full rounded-lg border border-warm px-2.5 py-2 text-xs bg-white">
+                    <option value="CY-202 · RCA (DC-I)">CY-202 · RCA (DC-I)</option>
+                    <option value="B.Tech · BT Core">B.Tech · BT Core</option>
+                    <option value="B.Tech · MCE Core">B.Tech · MCE Core</option>
+                  </select>
+                </div>
+                <div>
+                  <label for="mat-semester-input" class="block text-[11px] font-semibold text-ink mb-1">Semester</label>
+                  <select id="mat-semester-input" class="w-full rounded-lg border border-warm px-2.5 py-2 text-xs bg-white">
+                    <option value="Sem 1">Sem 1</option>
+                    <option value="Sem 2">Sem 2</option>
+                    <option value="Sem 3" selected>Sem 3</option>
+                    <option value="Sem 4">Sem 4</option>
+                  </select>
+                </div>
+                <div>
+                  <label for="mat-cat-input" class="block text-[11px] font-semibold text-ink mb-1">Type</label>
+                  <select id="mat-cat-input" class="w-full rounded-lg border border-warm px-2.5 py-2 text-xs bg-white">
+                    <option value="Notes">Student Notes</option>
+                    <option value="Slides">Slides</option>
+                    <option value="Past Paper">Previous-Year Question Paper</option>
+                  </select>
+                </div>
+                <div id="mat-year-wrap" hidden>
+                  <label for="mat-year-input" class="block text-[11px] font-semibold text-ink mb-1">Exam year</label>
+                  <input id="mat-year-input" type="number" min="2015" max="2030" value="2025" class="w-full rounded-lg border border-warm px-3 py-2 text-xs bg-white">
+                </div>
+                <div>
+                  <label for="mat-file-input" class="block text-[11px] font-semibold text-ink mb-1">Attach file (optional)</label>
+                  <input id="mat-file-input" type="file" accept=".pdf,.ppt,.pptx,.doc,.docx,.txt,.md,.png,.jpg" class="w-full text-[11px] text-ink-muted file:mr-2 file:py-1.5 file:px-2.5 file:rounded-lg file:border file:border-warm file:bg-white file:text-xs file:font-semibold file:text-ink">
+                </div>
+              </div>
+              <div>
+                <label for="mat-desc-input" class="block text-[11px] font-semibold text-ink mb-1">Summary or key topics</label>
+                <textarea id="mat-desc-input" rows="2" placeholder="Topics covered, unit numbers, or exam tips..." class="w-full rounded-lg border border-warm px-3 py-2 text-xs bg-white"></textarea>
+              </div>
+              <p id="mat-form-error" hidden class="text-xs font-semibold text-[#BA1A1A]"></p>
+              <div class="flex justify-end">
+                <button type="submit" class="px-4 py-2 rounded-xl bg-[#1B1C1A] text-white text-xs font-semibold dark-cta-btn">Save to library</button>
+              </div>
+            </form>
+
+            <!-- Type Filter Pills -->
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="flex flex-wrap gap-1.5" role="group" aria-label="Filter library resources">
+                <button type="button" data-lib-tab="all" aria-pressed="true" class="lib-tab-btn px-3 py-1 rounded-full bg-[#1B1C1A] text-white font-label text-xs font-medium">All</button>
+                <button type="button" data-lib-tab="Notes" aria-pressed="false" class="lib-tab-btn px-3 py-1 rounded-full bg-[#F4F1EC] text-ink font-label text-xs font-medium card-soft">Student Notes</button>
+                <button type="button" data-lib-tab="Slides" aria-pressed="false" class="lib-tab-btn px-3 py-1 rounded-full bg-[#F4F1EC] text-ink font-label text-xs font-medium card-soft">Slides</button>
+                <button type="button" data-lib-tab="Past Paper" aria-pressed="false" class="lib-tab-btn px-3 py-1 rounded-full bg-[#F4F1EC] text-ink font-label text-xs font-medium card-soft">Past Papers</button>
+                <button type="button" data-lib-tab="bookmarked" aria-pressed="false" class="lib-tab-btn px-3 py-1 rounded-full bg-[#F4F1EC] text-ink font-label text-xs font-medium card-soft">Bookmarked</button>
+              </div>
+              <span id="lib-count-label" class="font-mono text-xs text-ink-muted">1 resource</span>
+            </div>
+
+            <!-- Subject, Semester & Search Bar -->
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+              <input id="lib-search-input" type="search" aria-label="Search notes and question papers" placeholder="Search title or topic..." class="rounded-xl border border-warm px-3 py-2 text-xs bg-[#FBF8F3]">
+              <select id="lib-subject-filter" aria-label="Filter by subject" class="rounded-xl border border-warm px-2.5 py-2 text-xs bg-[#FBF8F3]">
+                <option value="all">All subjects</option>
+                <option value="CY-202 · RCA (DC-I)">CY-202 · RCA (DC-I)</option>
+                <option value="B.Tech · BT Core">B.Tech · BT Core</option>
+                <option value="B.Tech · MCE Core">B.Tech · MCE Core</option>
+              </select>
+              <select id="lib-semester-filter" aria-label="Filter by semester" class="rounded-xl border border-warm px-2.5 py-2 text-xs bg-[#FBF8F3]">
+                <option value="all">All semesters</option>
+                <option value="Sem 1">Sem 1</option>
+                <option value="Sem 2">Sem 2</option>
+                <option value="Sem 3">Sem 3</option>
+                <option value="Sem 4">Sem 4</option>
+              </select>
+            </div>
+
+            <!-- Dynamic Repository List -->
+            <div id="material-list" class="flex flex-col gap-3"></div>
+
+            <!-- Empty Repository State -->
+            <div id="lib-empty-state" hidden class="rounded-2xl bg-[#FBF8F3] border border-warm p-6 text-center flex flex-col items-center gap-2 card-soft">
+              <span class="material-symbols-outlined text-3xl text-ink-muted" aria-hidden="true">folder_open</span>
+              <p id="lib-empty-title" class="font-headline font-semibold text-base text-ink">No resources match these filters</p>
+              <p id="lib-empty-desc" class="font-body text-xs text-ink-muted">Upload study notes or previous-year question papers, or reset filters.</p>
+              <div class="flex flex-wrap justify-center gap-2 mt-1">
+                <button id="lib-upload-cta-empty" type="button" class="px-3 py-1.5 rounded-lg bg-[#C94A22] text-white text-xs font-semibold">Upload resource</button>
+                <button id="lib-reset-filters-btn" type="button" class="px-3 py-1.5 rounded-lg bg-white border border-warm text-xs font-semibold text-ink card-surface">Reset filters</button>
+              </div>
+            </div>
+          </section>
+
+          <!-- VIEW: CODING / AI PLAYGROUND (Two-Port Network Lab) -->
+          <section id="view-coding" data-view="coding ai-playground" hidden class="module-view rounded-2xl bg-white border border-warm p-5 studio-shadow card-surface flex flex-col gap-4">
+            <div class="flex items-center justify-between">
+              <div>
+                <h2 class="font-headline font-semibold text-lg text-ink">Two-Port Network Lab</h2>
+                <p class="text-xs text-ink-muted">Interactive Z &amp; ABCD T-Network solver (CY-202)</p>
+              </div>
+              <button id="lab-reset-btn" type="button" class="px-3 py-1.5 rounded-lg border border-warm text-xs font-semibold text-ink">Reset</button>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div class="flex flex-col gap-2.5 text-xs font-medium text-ink">
+                <label class="flex flex-col gap-1">Series Z1 <span id="lab-z1-val" class="font-mono text-[#C94A22]">50 Ω</span><input id="lab-z1" type="range" min="10" max="250" value="50"></label>
+                <label class="flex flex-col gap-1">Series Z2 <span id="lab-z2-val" class="font-mono text-[#C94A22]">50 Ω</span><input id="lab-z2" type="range" min="10" max="250" value="50"></label>
+                <label class="flex flex-col gap-1">Shunt Z3 <span id="lab-z3-val" class="font-mono text-[#C94A22]">100 Ω</span><input id="lab-z3" type="range" min="20" max="300" value="100"></label>
+                <label class="flex flex-col gap-1">Load ZL <span id="lab-zl-val" class="font-mono text-[#C94A22]">150 Ω</span><input id="lab-zl" type="range" min="10" max="500" value="150"></label>
+              </div>
+              <div class="grid grid-cols-2 gap-2.5">
+                <div class="rounded-xl bg-[#FBF8F3] border border-warm p-3 card-soft"><span class="font-mono text-[11px] text-ink-muted">Z11</span><div id="out-z11" class="font-mono text-sm font-bold text-ink">150.0 Ω</div></div>
+                <div class="rounded-xl bg-[#FBF8F3] border border-warm p-3 card-soft"><span class="font-mono text-[11px] text-ink-muted">Z12 = Z21</span><div id="out-z12" class="font-mono text-sm font-bold text-ink">100.0 Ω</div></div>
+                <div class="rounded-xl bg-[#FBF8F3] border border-warm p-3 card-soft"><span class="font-mono text-[11px] text-ink-muted">Z22</span><div id="out-z22" class="font-mono text-sm font-bold text-ink">150.0 Ω</div></div>
+                <div class="rounded-xl bg-[#FBF8F3] border border-warm p-3 card-soft"><span class="font-mono text-[11px] text-ink-muted">AD - BC</span><div id="out-det" class="font-mono text-sm font-bold text-[#C94A22]">1.00</div></div>
+                <div class="rounded-xl bg-[#FBF8F3] border border-warm p-3 card-soft"><span class="font-mono text-[11px] text-ink-muted">A / D</span><div id="out-ad" class="font-mono text-sm font-bold text-ink">1.50 / 1.50</div></div>
+                <div class="rounded-xl bg-[#FBF8F3] border border-warm p-3 card-soft"><span class="font-mono text-[11px] text-ink-muted">V2 / V1 gain</span><div id="out-gain" class="font-mono text-sm font-bold text-[#5B2A6E]">0.375</div></div>
+              </div>
+            </div>
+          </section>
+
+          <!-- VIEW: TUTORIALS (Study Timer) -->
+          <section id="view-tutorials" data-view="tutorials" hidden class="module-view rounded-2xl bg-white border border-warm p-5 studio-shadow card-surface flex flex-col gap-4">
+            <h2 class="font-headline font-semibold text-lg text-ink">Tutorials &amp; Focus Timer</h2>
+            <p class="text-xs text-ink-muted">Two-Port Z &amp; Y parameter practice sets 1-4.</p>
+            <div class="rounded-xl bg-[#FBF8F3] border border-warm p-4 flex flex-wrap items-center justify-between gap-3 card-soft">
+              <div id="timer-display" class="font-mono text-3xl font-bold text-ink tabular-nums">25:00</div>
+              <div class="flex flex-wrap gap-2">
+                <button id="timer-start-btn" type="button" class="px-3.5 py-2 rounded-lg bg-[#C94A22] text-white text-xs font-semibold">Start</button>
+                <button id="timer-reset-btn" type="button" class="px-3 py-2 rounded-lg border border-warm text-xs font-semibold text-ink">Reset</button>
+                <button type="button" class="timer-preset-btn px-2.5 py-2 rounded-lg border border-warm text-xs font-semibold text-ink" data-mins="25">25m</button>
+                <button type="button" class="timer-preset-btn px-2.5 py-2 rounded-lg border border-warm text-xs font-semibold text-ink" data-mins="5">5m</button>
+              </div>
+            </div>
+          </section>
+
+          <!-- VIEW: ASSIGNMENTS / TO-DO -->
+          <section id="view-assignments" data-view="assignments todo" hidden class="module-view rounded-2xl bg-white border border-warm p-5 studio-shadow card-surface flex flex-col gap-4">
+            <div class="flex items-center justify-between">
+              <h2 class="font-headline font-semibold text-lg text-ink">To-do &amp; Assignments</h2>
+              <span id="todo-counter" class="font-mono text-xs text-[#903F00] bg-[#FADDCE] px-2 py-0.5 rounded">2 due</span>
+            </div>
+            <form id="todo-add-form" class="flex gap-2">
+              <input id="todo-input" type="text" placeholder="Add a study task..." class="flex-1 rounded-lg border border-warm px-3 py-2 text-xs">
+              <button type="submit" class="px-3.5 py-2 rounded-lg bg-[#1B1C1A] text-white text-xs font-semibold dark-cta-btn">Add</button>
+            </form>
+            <ul id="todo-list" class="flex flex-col gap-2"></ul>
+          </section>
+
+          <!-- VIEW: QUIZZES -->
+          <section id="view-quizzes" data-view="quizzes" hidden class="module-view rounded-2xl bg-white border border-warm p-5 studio-shadow card-surface flex flex-col gap-4">
+            <div class="flex items-center justify-between">
+              <h2 class="font-headline font-semibold text-lg text-ink">Quizzes &amp; Self-Study Check</h2>
+              <span class="font-mono text-xs text-[#5B2A6E] bg-[#F3E8F7] px-2 py-0.5 rounded">Practice</span>
+            </div>
+            <div class="flex flex-col gap-2.5 text-xs">
+              <p class="font-semibold text-sm text-ink">1. Which condition defines Z11 and Z21?</p>
+              <label class="flex items-center gap-2 rounded-lg bg-[#FBF8F3] border border-warm p-2.5 card-soft"><input type="radio" name="quiz-q1" value="0"> Port 2 short-circuited (V2 = 0)</label>
+              <label class="flex items-center gap-2 rounded-lg bg-[#FBF8F3] border border-warm p-2.5 card-soft"><input type="radio" name="quiz-q1" value="1"> Port 2 open-circuited (I2 = 0)</label>
+              <p class="font-semibold text-sm text-ink mt-1">2. For a reciprocal network, AD - BC equals:</p>
+              <label class="flex items-center gap-2 rounded-lg bg-[#FBF8F3] border border-warm p-2.5 card-soft"><input type="radio" name="quiz-q2" value="1"> 1</label>
+              <label class="flex items-center gap-2 rounded-lg bg-[#FBF8F3] border border-warm p-2.5 card-soft"><input type="radio" name="quiz-q2" value="0"> 0</label>
+            </div>
+            <div class="flex flex-wrap items-center gap-3">
+              <button id="quiz-submit-btn" type="button" class="px-3.5 py-2 rounded-lg bg-[#C94A22] text-white text-xs font-semibold">Check answers</button>
+              <span id="quiz-result" class="text-xs font-semibold text-ink"></span>
+            </div>
+          </section>
+
+          <!-- VIEW: FEEDBACK -->
+          <section id="view-feedback" data-view="feedback" hidden class="module-view rounded-2xl bg-white border border-warm p-5 studio-shadow card-surface flex flex-col gap-3">
+            <h2 class="font-headline font-semibold text-lg text-ink">Anonymous Feedback</h2>
+            <p class="text-xs text-ink-muted">Share private feedback about FE class. Stored locally in this browser.</p>
+            <form id="feedback-form" class="flex flex-col gap-2.5">
+              <select id="feedback-cat" class="rounded-lg border border-warm px-3 py-2 text-xs">
+                <option>General</option><option>Lecture pace</option><option>Class notes</option><option>Quizzes &amp; labs</option>
+              </select>
+              <textarea id="feedback-msg" rows="3" maxlength="500" placeholder="Write your feedback..." class="w-full rounded-lg border border-warm p-2.5 text-sm"></textarea>
+              <div class="flex items-center justify-between">
+                <span id="feedback-count" class="font-mono text-xs text-ink-muted">0 / 500</span>
+                <button type="submit" class="px-3.5 py-2 rounded-lg bg-[#C94A22] text-white text-xs font-semibold">Submit</button>
+              </div>
+              <p id="feedback-status" hidden class="text-xs font-semibold text-[#15803D]"></p>
+            </form>
+          </section>
+
+          <!-- VIEW: PLACEHOLDER -->
+          <section id="view-placeholder" data-view="shorts forms forum grades" hidden class="module-view rounded-2xl bg-white border border-warm p-6 studio-shadow card-surface flex flex-col gap-2">
+            <h2 id="placeholder-title" class="font-headline font-semibold text-lg text-ink">Module</h2>
+            <p id="placeholder-text" class="text-sm text-ink-muted">No items published in this section yet.</p>
+            <div class="mt-2">
+              <button type="button" data-nav-target="stream" class="px-3.5 py-1.5 rounded-lg border border-warm text-xs font-semibold text-ink">Back to Stream</button>
+            </div>
+          </section>
+        </div>
+
+        <!-- RIGHT 5 COLS: Course Snapshot Tiles + Learn with Tuffy Card -->
+        <div class="xl:col-span-5 flex flex-col gap-5">
+          <!-- Snapshot Section (mirrors Statistics 3-tile row with real course data) -->
+          <section aria-label="Course snapshot" class="flex flex-col gap-3">
+            <h2 class="font-headline font-semibold text-lg text-ink">Course snapshot</h2>
+            <div class="grid grid-cols-3 gap-3">
+              <button type="button" data-nav-target="stream" class="rounded-2xl bg-[#FBF8F3] border border-warm p-3.5 text-left hover:bg-[#F4F1EC] card-soft transition-colors">
+                <div class="font-display font-bold text-2xl text-ink tabular-nums">6</div>
+                <div class="font-body text-xs text-ink-muted mt-1 leading-tight">Course<br>items</div>
+              </button>
+              <button type="button" id="snapshot-people-btn" class="rounded-2xl bg-[#FBF8F3] border border-warm p-3.5 text-left hover:bg-[#F4F1EC] card-soft transition-colors">
+                <div class="font-display font-bold text-2xl text-ink tabular-nums">6</div>
+                <div class="font-body text-xs text-ink-muted mt-1 leading-tight">People<br>listed</div>
+              </button>
+              <button type="button" data-nav-target="tutorials" class="rounded-2xl border-2 border-dashed border-[#D8D0C5] p-3.5 flex flex-col items-center justify-center text-center hover:border-[#C94A22] transition-colors">
+                <span class="w-7 h-7 rounded-full bg-[#1B1C1A] text-white flex items-center justify-center dark-cta-btn">
+                  <span class="material-symbols-outlined text-[16px]" aria-hidden="true">timer</span>
+                </span>
+                <span class="font-body text-xs font-medium text-ink mt-1.5 leading-tight">Focus<br>timer</span>
+              </button>
+            </div>
+          </section>
+
+          <!-- Learn with Tuffy Study Card (mirrors bottom feature card) -->
+          <section id="tuffy-panel" class="rounded-2xl bg-[#FBF8F3] border border-warm p-5 studio-shadow card-soft flex flex-col gap-3">
+            <div class="flex items-start justify-between gap-3">
+              <div>
+                <span class="inline-flex items-center gap-1 font-mono text-[11px] font-semibold text-[#5B2A6E]">
+                  <span class="material-symbols-outlined text-[14px]" aria-hidden="true">auto_awesome</span>
+                  Tuffy Study Aid
+                </span>
+                <h2 class="font-headline font-bold text-lg text-ink mt-0.5">Learn with Tuffy</h2>
+                <p class="font-body text-xs text-ink-muted mt-1">Summarize CY-202 slides or walk through Two-Port equations.</p>
+              </div>
+              <!-- Geometric academic crest SVG (replaces stock people graphic) -->
+              <svg width="64" height="64" viewBox="0 0 64 64" fill="none" aria-hidden="true" class="shrink-0">
+                <rect x="6" y="10" width="52" height="44" rx="12" fill="#FADDCE" />
+                <path d="M18 40L28 24L37 35L45 22" stroke="#C94A22" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" />
+                <circle cx="45" cy="22" r="4" fill="#5B2A6E" />
+                <circle cx="18" cy="40" r="3.5" fill="#0E2F36" />
+              </svg>
+            </div>
+
+            <div class="flex flex-wrap gap-1.5">
+              <button type="button" class="tuffy-prompt-chip px-2.5 py-1 rounded-full bg-white border border-warm text-xs font-medium text-ink hover:bg-[#F4F1EC] card-surface" data-prompt="Summarize Two-Port Networks 30 9 26.pptx">Summarize slides</button>
+              <button type="button" class="tuffy-prompt-chip px-2.5 py-1 rounded-full bg-white border border-warm text-xs font-medium text-ink hover:bg-[#F4F1EC] card-surface" data-prompt="Quiz me on Z &amp; Y parameters">Quiz Z-parameters</button>
+            </div>
+
+            <form id="tuffy-ask-form" class="flex items-center gap-2">
+              <input id="tuffy-input" type="text" placeholder="Ask Tuffy about CY-202..." class="flex-1 rounded-xl border border-warm px-3 py-2 text-xs bg-white">
+              <button type="submit" aria-label="Ask Tuffy" class="w-9 h-9 rounded-xl bg-[#5B2A6E] text-white flex items-center justify-center shrink-0">
+                <span class="material-symbols-outlined text-[18px]" aria-hidden="true">send</span>
+              </button>
+            </form>
+            <div id="tuffy-reply-box" hidden class="rounded-xl bg-white border border-warm p-3 text-xs text-ink card-surface"></div>
+          </section>
+        </div>
+      </div>
+    </main>
+
+    <!-- 3. RIGHT WARM-CREAM SCHEDULE & UPCOMING RAIL (mirrors right Calendar column) -->
+    <aside class="right-rail w-full lg:w-[296px] lg:shrink-0 bg-[#FBF8F3] border-t lg:border-t-0 lg:border-l border-warm p-5 sm:p-6 flex flex-col gap-6 lg:rounded-r-[28px]" aria-label="Upcoming schedule and notices">
+      <div class="flex items-center justify-between">
+        <h2 class="font-headline font-semibold text-lg text-ink">Upcoming</h2>
+        <div class="flex items-center gap-1.5">
+          <button id="btn-open-leaderboard" type="button" aria-label="Leaderboard" title="Leaderboard" class="w-9 h-9 rounded-xl bg-white border border-warm text-ink flex items-center justify-center card-surface hover:bg-[#F4F1EC]">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">emoji_events</span>
+          </button>
+          <button id="btn-open-notifications" type="button" aria-label="Notifications" title="Notifications" class="relative w-9 h-9 rounded-xl bg-white border border-warm text-ink flex items-center justify-center card-surface hover:bg-[#F4F1EC]">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">notifications</span>
+            <span id="notif-dot" class="absolute top-2 right-2 w-2 h-2 rounded-full bg-[#C94A22]"></span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Group: Stream Highlights -->
+      <div class="flex flex-col gap-3">
+        <div class="flex items-center justify-between text-xs text-ink-muted font-medium">
+          <span>Course notices</span>
+          <button type="button" data-nav-target="stream" class="hover:text-ink">View all</button>
+        </div>
+        <button type="button" data-nav-target="stream" class="flex items-start gap-3 text-left group">
+          <span class="font-mono text-xs text-ink-muted w-12 shrink-0 pt-0.5">Pinned</span>
+          <span class="pl-3 border-l-2 border-[#C94A22] flex flex-col">
+            <span class="text-[11px] text-ink-muted">Dr Harimurugan</span>
+            <span class="text-xs font-semibold text-ink group-hover:text-[#C94A22]">Email notification test</span>
+          </span>
+        </button>
+        <button type="button" data-nav-target="material" class="flex items-start gap-3 text-left group">
+          <span class="font-mono text-xs text-ink-muted w-12 shrink-0 pt-0.5">Slides</span>
+          <span class="pl-3 border-l-2 border-[#4CA6B0] flex flex-col">
+            <span class="text-[11px] text-ink-muted">Mudit Golchha</span>
+            <span class="text-xs font-semibold text-ink group-hover:text-[#0E2F36]">Two-Port Networks.pptx</span>
+          </span>
+        </button>
+      </div>
+
+      <!-- Group: Study & Quick Links -->
+      <div class="flex flex-col gap-3 pt-4 border-t border-warm">
+        <div class="flex items-center justify-between text-xs text-ink-muted font-medium">
+          <span>Study tools</span>
+        </div>
+        <button type="button" data-nav-target="assignments" class="flex items-start gap-3 text-left group">
+          <span class="font-mono text-xs text-ink-muted w-12 shrink-0 pt-0.5">To-do</span>
+          <span class="pl-3 border-l-2 border-[#C94A22] flex flex-col">
+            <span class="text-[11px] text-ink-muted">Checklist</span>
+            <span class="text-xs font-semibold text-ink group-hover:text-[#C94A22]">What is due next</span>
+          </span>
+        </button>
+        <button type="button" data-nav-target="quizzes" class="flex items-start gap-3 text-left group">
+          <span class="font-mono text-xs text-ink-muted w-12 shrink-0 pt-0.5">Quiz</span>
+          <span class="pl-3 border-l-2 border-[#5B2A6E] flex flex-col">
+            <span class="text-[11px] text-ink-muted">Self-study</span>
+            <span class="text-xs font-semibold text-ink group-hover:text-[#5B2A6E]">Tests, practice &amp; results</span>
+          </span>
+        </button>
+        <button type="button" data-nav-target="material" class="flex items-start gap-3 text-left group">
+          <span class="font-mono text-xs text-ink-muted w-12 shrink-0 pt-0.5">Notes</span>
+          <span class="pl-3 border-l-2 border-[#4CA6B0] flex flex-col">
+            <span class="text-[11px] text-ink-muted">Library</span>
+            <span class="text-xs font-semibold text-ink group-hover:text-[#0E2F36]">Class material &amp; readings</span>
+          </span>
+        </button>
+      </div>
+
+      <!-- Group: Attendance Status -->
+      <div class="flex flex-col gap-2 pt-4 border-t border-warm mt-auto">
+        <div class="flex items-center justify-between text-xs text-ink-muted font-medium">
+          <span>Attendance</span>
+          <button type="button" data-nav-target="grades" class="text-[#C94A22] hover:underline">View log</button>
+        </div>
+        <div class="rounded-xl bg-white border border-warm p-3 card-surface">
+          <p class="font-body text-xs text-ink-muted">No attendance recorded yet for this subject.</p>
+        </div>
+      </div>
+    </aside>
+  </div>
+
+  <!-- Accessible Modal Dialog -->
+  <div id="app-modal" hidden class="fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="app-modal-title">
+    <div class="bg-white border border-warm rounded-2xl max-w-lg w-full shadow-2xl overflow-hidden card-surface">
+      <div class="flex items-center justify-between px-5 py-4 border-b border-warm">
+        <h2 id="app-modal-title" class="font-headline font-semibold text-lg text-ink">Details</h2>
+        <button id="app-modal-close" type="button" aria-label="Close dialog" class="inline-flex items-center justify-center w-9 h-9 rounded-lg hover:bg-[#F4F1EC] text-ink">
+          <span class="material-symbols-outlined" aria-hidden="true">close</span>
+        </button>
+      </div>
+      <div id="app-modal-body" class="p-5 font-body text-sm text-ink-muted flex flex-col gap-2.5"></div>
+      <div class="flex justify-end px-5 py-3 border-t border-warm">
+        <button id="app-modal-done" type="button" class="px-4 py-1.5 rounded-lg border border-warm text-xs font-semibold text-ink">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast feedback -->
+  <div id="toast-bar" hidden role="status" class="fixed bottom-5 right-5 z-50 bg-[#1B1C1A] text-white px-4 py-2.5 rounded-xl shadow-lg font-label text-xs font-semibold"></div>
+
+  <script>
+    (function () {
+      var filterBtns = document.querySelectorAll('.stream-filter-btn');
+      var posts = document.querySelectorAll('.stream-post');
+      var searchInput = document.getElementById('stream-search-input');
+      var searchForm = document.getElementById('stream-search-form');
+      var emptyState = document.getElementById('empty-stream-state');
+      var activeFilter = 'all';
+
+      function applyFilters() {
+        var query = (searchInput && searchInput.value || '').trim().toLowerCase();
+        var visibleCount = 0;
+        posts.forEach(function (post) {
+          var cats = (post.getAttribute('data-post-category') || '').toLowerCase();
+          var text = post.textContent.toLowerCase();
+          var matchesFilter = activeFilter === 'all' || cats.indexOf(activeFilter) !== -1;
+          var matchesQuery = !query || text.indexOf(query) !== -1;
+          post.hidden = !(matchesFilter && matchesQuery);
+          if (matchesFilter && matchesQuery) visibleCount++;
+        });
+        if (emptyState) emptyState.hidden = visibleCount > 0;
+      }
+
+      filterBtns.forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          activeFilter = btn.getAttribute('data-filter') || 'all';
+          filterBtns.forEach(function (other) {
+            var sel = other === btn;
+            other.setAttribute('aria-pressed', sel ? 'true' : 'false');
+            other.classList.toggle('bg-[#1B1C1A]', sel);
+            other.classList.toggle('text-white', sel);
+            other.classList.toggle('bg-[#F4F1EC]', !sel);
+            other.classList.toggle('text-ink', !sel);
+          });
+          applyFilters();
+        });
+      });
+
+      if (searchInput) searchInput.addEventListener('input', applyFilters);
+      if (searchForm) searchForm.addEventListener('submit', function (e) { e.preventDefault(); applyFilters(); });
+
+      var topSearchToggle = document.getElementById('top-search-toggle');
+      if (topSearchToggle && searchInput) {
+        topSearchToggle.addEventListener('click', function () {
+          switchView('stream');
+          searchInput.focus();
+        });
+      }
+
+      // Like toggle
+      document.querySelectorAll('.like-btn').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          var countEl = btn.querySelector('.like-count');
+          var count = parseInt(countEl.textContent, 10) || 0;
+          var liked = btn.getAttribute('data-liked') === 'true';
+          btn.setAttribute('data-liked', liked ? 'false' : 'true');
+          countEl.textContent = String(liked ? Math.max(0, count - 1) : count + 1);
+          btn.classList.toggle('bg-[#FADDCE]', !liked);
+          btn.classList.toggle('text-[#903F00]', !liked);
+        });
+      });
+
+      // Comment toggle
+      document.querySelectorAll('.comment-toggle-btn').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          var footer = btn.closest('footer');
+          var drawer = footer && footer.querySelector('.comment-drawer');
+          if (drawer) drawer.classList.toggle('hidden');
+        });
+      });
+
+      // Toast helper
+      var toastBar = document.getElementById('toast-bar');
+      var toastTimer = null;
+      function showToast(msg) {
+        if (!toastBar) return;
+        toastBar.textContent = msg;
+        toastBar.hidden = false;
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(function () { toastBar.hidden = true; }, 2600);
+      }
+
+      // Theme toggle (desktop + mobile)
+      function applyTheme(mode) {
+        var isDark = mode === 'dark';
+        document.documentElement.classList.toggle('dark', isDark);
+        document.querySelectorAll('.theme-icon-glyph').forEach(function (el) {
+          el.textContent = isDark ? 'light_mode' : 'dark_mode';
+        });
+        try { localStorage.setItem('tuffy-campus-theme', mode); } catch (e) {}
+      }
+      var savedTheme = 'light';
+      try { savedTheme = localStorage.getItem('tuffy-campus-theme') || 'light'; } catch (e) {}
+      applyTheme(savedTheme);
+      [document.getElementById('theme-toggle-btn'), document.getElementById('theme-toggle-btn-mobile')].forEach(function (btn) {
+        if (btn) btn.addEventListener('click', function () {
+          applyTheme(document.documentElement.classList.contains('dark') ? 'light' : 'dark');
+        });
+      });
+
+      // Mobile drawer
+      var mobileMenuBtn = document.getElementById('mobile-menu-btn');
+      var sidebar = document.getElementById('workspace-sidebar');
+      var sidebarBackdrop = document.getElementById('sidebar-backdrop');
+      function setMobileSidebar(open) {
+        if (!sidebar) return;
+        sidebar.classList.toggle('hidden', !open);
+        sidebar.classList.toggle('fixed', open);
+        sidebar.classList.toggle('inset-y-0', open);
+        sidebar.classList.toggle('left-0', open);
+        sidebar.classList.toggle('z-40', open);
+        sidebar.classList.toggle('w-64', open);
+        if (sidebarBackdrop) sidebarBackdrop.hidden = !open;
+        if (mobileMenuBtn) mobileMenuBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+      }
+      if (mobileMenuBtn && sidebar) mobileMenuBtn.addEventListener('click', function () { setMobileSidebar(sidebar.classList.contains('hidden')); });
+      if (sidebarBackdrop) sidebarBackdrop.addEventListener('click', function () { setMobileSidebar(false); });
+
+      // Modal controller
+      var modal = document.getElementById('app-modal');
+      var modalTitle = document.getElementById('app-modal-title');
+      var modalBody = document.getElementById('app-modal-body');
+      var modalClose = document.getElementById('app-modal-close');
+      var modalDone = document.getElementById('app-modal-done');
+      var lastModalTrigger = null;
+
+      function openModal(title, htmlContent, trigger) {
+        if (!modal) return;
+        lastModalTrigger = trigger || document.activeElement;
+        modalTitle.textContent = title;
+        modalBody.innerHTML = htmlContent;
+        modal.hidden = false;
+        modalClose.focus();
+      }
+      function closeModal() {
+        if (!modal || modal.hidden) return;
+        modal.hidden = true;
+        if (lastModalTrigger && lastModalTrigger.focus) lastModalTrigger.focus();
+      }
+      if (modalClose) modalClose.addEventListener('click', closeModal);
+      if (modalDone) modalDone.addEventListener('click', closeModal);
+      if (modal) modal.addEventListener('click', function (e) { if (e.target === modal) closeModal(); });
+      document.addEventListener('keydown', function (e) { if (e.key === 'Escape') { closeModal(); setMobileSidebar(false); } });
+
+      function openPeopleModal(trigger) {
+        openModal('People (6 listed)',
+          '<p><strong>Dr Harimurugan</strong> · Course instructor</p>' +
+          '<p><strong>Mudit Golchha</strong> · Shared class notes</p>' +
+          '<p><strong>Riya Sharma</strong> · Commented on slides</p>' +
+          '<p><strong>Aarav Rao</strong> · B.Tech Student</p>' +
+          '<p class="text-xs opacity-80">2 remaining roster entries are not present in this static HTML file.</p>', trigger);
+      }
+      document.querySelectorAll('.sb-open-people, #snapshot-people-btn').forEach(function (el) {
+        el.addEventListener('click', function () { openPeopleModal(el); });
+      });
+
+      var btnLeaderboard = document.getElementById('btn-open-leaderboard');
+      if (btnLeaderboard) {
+        btnLeaderboard.addEventListener('click', function () {
+          openModal('Leaderboard', '<p>No official graded quiz or assignment scores are recorded yet for FE class (CY-202). Try the self-study check under Quizzes.</p>', btnLeaderboard);
+        });
+      }
+      var btnNotif = document.getElementById('btn-open-notifications');
+      if (btnNotif) {
+        btnNotif.addEventListener('click', function () {
+          var dot = document.getElementById('notif-dot');
+          if (dot) dot.hidden = true;
+          openModal('Notifications',
+            '<p><strong>Dr Harimurugan</strong> posted Two-Port Z &amp; Y practice announcement (2 weeks ago).</p>' +
+            '<p><strong>Mudit Golchha</strong> uploaded Two-Port Networks 30 9 26.pptx (2 months ago).</p>' +
+            '<p><strong>Dr Harimurugan</strong> pinned an email notification test (4 months ago).</p>', btnNotif);
+        });
+      }
+      document.querySelectorAll('.open-file-modal-btn').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          openModal('Two-Port Networks 30 9 26.pptx',
+            '<p>Format: PowerPoint slides (PPTX) · 12 MB · Uploaded by Mudit Golchha.</p>' +
+            '<p>Connect your institutional file storage URL to enable direct file downloads.</p>', btn);
+        });
+      });
+
+      // SPA routing across sidebar, colored highlight cards, and right rail
+      var viewSections = document.querySelectorAll('.module-view');
+      var placeholderMeta = {
+        shorts: { title: 'Shorts', text: 'Short revision clips from Dr Harimurugan will appear here once published.' },
+        forms: { title: 'Forms', text: 'No open class surveys right now. Use Anonymous Feedback in the sidebar to share notes privately.' },
+        forum: { title: 'Forum', text: 'Discussion threads are not connected yet. Reply directly beneath any post in the Stream.' },
+        grades: { title: 'Grades & Attendance Log', text: 'No attendance or official graded assessments have been recorded yet for CY-202.' }
+      };
+
+      function switchView(route) {
+        route = (route || 'stream').replace('#', '').toLowerCase();
+        var matched = false;
+        viewSections.forEach(function (sec) {
+          var views = (sec.getAttribute('data-view') || '').split(' ');
+          var hit = views.indexOf(route) !== -1;
+          sec.hidden = !hit;
+          if (hit) matched = true;
+        });
+        if (!matched) {
+          document.getElementById('view-stream').hidden = false;
+          route = 'stream';
+        }
+        if (placeholderMeta[route]) {
+          document.getElementById('placeholder-title').textContent = placeholderMeta[route].title;
+          document.getElementById('placeholder-text').textContent = placeholderMeta[route].text;
+        }
+        document.querySelectorAll('aside nav a[href^="#"]').forEach(function (a) {
+          var active = a.getAttribute('href') === '#' + route;
+          a.setAttribute('aria-current', active ? 'page' : 'false');
+          a.classList.toggle('bg-[#FADDCE]/70', active);
+          a.classList.toggle('text-[#903F00]', active);
+          a.classList.toggle('font-semibold', active);
+        });
+        if (window.innerWidth < 1024) setMobileSidebar(false);
+      }
+
+      document.querySelectorAll('aside nav a[href^="#"], [data-nav-target]').forEach(function (el) {
+        el.addEventListener('click', function (e) {
+          var dest = el.getAttribute('data-nav-target') || el.getAttribute('href');
+          if (dest) { e.preventDefault(); switchView(dest); }
+        });
+      });
+
+      // Reset filters
+      var clearFiltersBtn = document.getElementById('clear-stream-filters-btn');
+      if (clearFiltersBtn) {
+        clearFiltersBtn.addEventListener('click', function () {
+          if (searchInput) searchInput.value = '';
+          activeFilter = 'all';
+          filterBtns.forEach(function (b) {
+            var sel = b.getAttribute('data-filter') === 'all';
+            b.setAttribute('aria-pressed', sel ? 'true' : 'false');
+            b.classList.toggle('bg-[#1B1C1A]', sel);
+            b.classList.toggle('text-white', sel);
+            b.classList.toggle('bg-[#F4F1EC]', !sel);
+            b.classList.toggle('text-ink', !sel);
+          });
+          applyFilters();
+        });
+      }
+
+      // Bookmark button on each stream post
+      document.querySelectorAll('.stream-post').forEach(function (post) {
+        var row = post.querySelector('footer > div:first-child');
+        if (!row) return;
+        var saveBtn = document.createElement('button');
+        saveBtn.type = 'button';
+        saveBtn.className = 'inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-[#F4F1EC] text-ink text-xs font-medium card-soft';
+        saveBtn.innerHTML = '<span class="material-symbols-outlined text-[15px]" aria-hidden="true">bookmark</span><span>Save</span>';
+        saveBtn.addEventListener('click', function () {
+          var isSaved = post.getAttribute('data-saved') === 'true';
+          post.setAttribute('data-saved', isSaved ? 'false' : 'true');
+          saveBtn.classList.toggle('bg-[#FADDCE]', !isSaved);
+          saveBtn.classList.toggle('text-[#903F00]', !isSaved);
+          saveBtn.querySelector('span:last-child').textContent = isSaved ? 'Save' : 'Saved';
+          var cats = post.getAttribute('data-post-category') || '';
+          if (!isSaved && cats.indexOf('saved') === -1) post.setAttribute('data-post-category', cats + ' saved');
+          if (isSaved) post.setAttribute('data-post-category', cats.replace(' saved', ''));
+          showToast(isSaved ? 'Removed from Saved' : 'Post saved');
+          applyFilters();
+        });
+        row.appendChild(saveBtn);
+      });
+
+      // Working comment submission
+      document.querySelectorAll('.quick-reply-form').forEach(function (form) {
+        form.addEventListener('submit', function (e) {
+          e.preventDefault();
+          var input = form.querySelector('input[type="text"]');
+          var text = (input && input.value || '').trim();
+          if (!text) return;
+          var drawer = form.closest('.comment-drawer');
+          var item = document.createElement('div');
+          item.className = 'flex items-start gap-2';
+          item.innerHTML = '<span class="w-6 h-6 rounded-full bg-[#5B2A6E] text-white font-label text-[11px] font-bold flex items-center justify-center shrink-0">AR</span>' +
+            '<div class="text-xs"><span class="font-semibold text-ink">Aarav Rao · Just now</span><p class="text-ink-muted"></p></div>';
+          item.querySelector('p').textContent = text;
+          drawer.insertBefore(item, form);
+          input.value = '';
+          showToast('Comment posted');
+        });
+      });
+
+      // New Post Composer (triggered from top CTA or sidebar +)
+      var newPostForm = document.getElementById('new-post-form');
+      var newPostBody = document.getElementById('new-post-body');
+      var newPostError = document.getElementById('new-post-error');
+      var streamFeed = document.getElementById('stream-feed');
+
+      function openComposer() {
+        switchView('stream');
+        if (newPostForm) {
+          newPostForm.hidden = false;
+          if (newPostBody) newPostBody.focus();
+        }
+      }
+      [document.getElementById('top-new-post-btn'), document.getElementById('sb-new-post-btn')].forEach(function (b) {
+        if (b) b.addEventListener('click', openComposer);
+      });
+      var cancelComposerBtn = document.getElementById('cancel-composer-btn');
+      if (cancelComposerBtn && newPostForm) cancelComposerBtn.addEventListener('click', function () { newPostForm.hidden = true; });
+      if (newPostForm && streamFeed) {
+        newPostForm.addEventListener('submit', function (e) {
+          e.preventDefault();
+          var text = (newPostBody.value || '').trim();
+          if (!text) { newPostError.textContent = 'Enter a message before publishing.'; newPostError.hidden = false; return; }
+          newPostError.hidden = true;
+          var cat = document.getElementById('new-post-category').value;
+          var pinned = document.getElementById('new-post-pin').checked;
+          var article = document.createElement('article');
+          article.className = 'stream-post ' + (pinned ? 'stream-stripe-pinned' : 'stream-stripe-announce') + ' rounded-2xl bg-white border border-warm p-4 studio-shadow card-surface flex flex-col gap-3';
+          article.setAttribute('data-post-category', cat + (pinned ? ' pinned' : ''));
+          article.innerHTML =
+            '<div class="flex items-center justify-between gap-2"><div class="flex items-center gap-3">' +
+            '<span class="w-9 h-9 rounded-full bg-[#5B2A6E] text-white font-headline font-bold text-sm flex items-center justify-center shrink-0">AR</span>' +
+            '<div><h3 class="font-headline font-semibold text-[15px] text-ink">Aarav Rao</h3><span class="text-xs text-ink-muted">Just now (local)</span></div></div>' +
+            '<span class="px-2 py-0.5 rounded bg-[#FADDCE] text-[#903F00] font-label text-[11px] font-semibold">' + (pinned ? 'Pinned' : cat === 'materials' ? 'Material' : 'Announcement') + '</span></div>' +
+            '<p class="font-body text-sm text-ink"></p>';
+          article.querySelector('p').textContent = text;
+          streamFeed.insertBefore(article, streamFeed.firstChild);
+          posts = document.querySelectorAll('.stream-post');
+          newPostBody.value = '';
+          newPostForm.hidden = true;
+          showToast('Post published locally');
+          applyFilters();
+        });
+      }
+
+      // === COLLABORATIVE NOTES LIBRARY (Upload, Subject/Semester, Ratings, Bookmarks, Past Papers) ===
+      var LIB_STORAGE_KEY = 'tuffy-notes-library-v1';
+      var defaultLibraryItems = [
+        {
+          id: 'res-two-port',
+          title: 'Two-Port Networks 30 9 26.pptx',
+          author: 'Mudit Golchha',
+          subject: 'CY-202 · RCA (DC-I)',
+          semester: 'Sem 3',
+          category: 'Slides',
+          year: '',
+          fileInfo: 'Slides · 12 MB',
+          description: 'Class lecture slides covering Z-parameters, Y-parameters, and ABCD transmission matrices.',
+          rating: 0,
+          bookmarked: false,
+          added: '2 months ago'
+        }
+      ];
+      var libraryItems = defaultLibraryItems;
+      try {
+        var storedLib = localStorage.getItem(LIB_STORAGE_KEY);
+        if (storedLib) libraryItems = JSON.parse(storedLib);
+      } catch (e) {}
+
+      function saveLibrary() {
+        try { localStorage.setItem(LIB_STORAGE_KEY, JSON.stringify(libraryItems)); } catch (e) {}
+      }
+
+      var libTab = 'all';
+      var addMatForm = document.getElementById('add-material-form');
+      var toggleUploadBtn = document.getElementById('toggle-upload-note-btn');
+      var cancelUploadBtn = document.getElementById('cancel-upload-note-btn');
+      var matCatSelect = document.getElementById('mat-cat-input');
+      var matYearWrap = document.getElementById('mat-year-wrap');
+      var matFileInput = document.getElementById('mat-file-input');
+      var matFormError = document.getElementById('mat-form-error');
+      var matList = document.getElementById('material-list');
+      var libCountLabel = document.getElementById('lib-count-label');
+      var libEmptyState = document.getElementById('lib-empty-state');
+      var libEmptyTitle = document.getElementById('lib-empty-title');
+      var libEmptyDesc = document.getElementById('lib-empty-desc');
+      var libSearchInput = document.getElementById('lib-search-input');
+      var libSubjectFilter = document.getElementById('lib-subject-filter');
+      var libSemesterFilter = document.getElementById('lib-semester-filter');
+
+      if (matCatSelect && matYearWrap) {
+        matCatSelect.addEventListener('change', function () {
+          matYearWrap.hidden = matCatSelect.value !== 'Past Paper';
+        });
+      }
+      if (toggleUploadBtn && addMatForm) {
+        toggleUploadBtn.addEventListener('click', function () {
+          addMatForm.hidden = !addMatForm.hidden;
+          if (!addMatForm.hidden) document.getElementById('mat-title-input').focus();
+        });
+      }
+      if (cancelUploadBtn && addMatForm) {
+        cancelUploadBtn.addEventListener('click', function () { addMatForm.hidden = true; });
+      }
+
+      function renderLibrary() {
+        if (!matList) return;
+        var q = (libSearchInput && libSearchInput.value || '').trim().toLowerCase();
+        var sub = libSubjectFilter ? libSubjectFilter.value : 'all';
+        var sem = libSemesterFilter ? libSemesterFilter.value : 'all';
+
+        var filtered = libraryItems.filter(function (item) {
+          if (libTab === 'bookmarked' && !item.bookmarked) return false;
+          if (libTab !== 'all' && libTab !== 'bookmarked' && item.category !== libTab) return false;
+          if (sub !== 'all' && item.subject !== sub) return false;
+          if (sem !== 'all' && item.semester !== sem) return false;
+          if (q) {
+            var hay = (item.title + ' ' + item.description + ' ' + item.author + ' ' + item.subject).toLowerCase();
+            if (hay.indexOf(q) === -1) return false;
+          }
+          return true;
+        });
+
+        matList.innerHTML = '';
+        if (libCountLabel) {
+          libCountLabel.textContent = filtered.length === 1 ? '1 resource' : filtered.length + ' resources';
+        }
+
+        if (filtered.length === 0) {
+          if (libEmptyState) {
+            libEmptyState.hidden = false;
+            if (libTab === 'Past Paper') {
+              libEmptyTitle.textContent = 'No previous-year question papers uploaded yet';
+              libEmptyDesc.textContent = 'Upload the first past exam paper for CY-202 so classmates can revise in one place.';
+            } else if (libTab === 'bookmarked') {
+              libEmptyTitle.textContent = 'No bookmarked resources yet';
+              libEmptyDesc.textContent = 'Click the bookmark icon on any note, slide deck, or question paper to save it here.';
+            } else {
+              libEmptyTitle.textContent = 'No resources match these filters';
+              libEmptyDesc.textContent = 'Upload study notes or previous-year question papers, or reset filters.';
+            }
+          }
+          return;
+        }
+        if (libEmptyState) libEmptyState.hidden = true;
+
+        filtered.forEach(function (item) {
+          var card = document.createElement('article');
+          var badgeBg = item.category === 'Past Paper'
+            ? 'bg-[#F3E8F7] text-[#5B2A6E]'
+            : item.category === 'Slides'
+              ? 'bg-[#E0F2F4] text-[#0E2F36]'
+              : 'bg-[#FADDCE] text-[#903F00]';
+
+          card.className = 'rounded-2xl bg-[#FBF8F3] border border-warm p-4 flex flex-col gap-3 card-soft';
+
+          var topRow = document.createElement('div');
+          topRow.className = 'flex items-start justify-between gap-3';
+
+          var infoWrap = document.createElement('div');
+          infoWrap.className = 'min-w-0 flex-1';
+
+          var tagRow = document.createElement('div');
+          tagRow.className = 'flex flex-wrap items-center gap-1.5 mb-1.5';
+          var typeTag = document.createElement('span');
+          typeTag.className = 'px-2 py-0.5 rounded font-label text-[11px] font-semibold ' + badgeBg;
+          typeTag.textContent = item.category === 'Past Paper' && item.year ? 'Past Paper · ' + item.year : item.category;
+          var subTag = document.createElement('span');
+          subTag.className = 'px-2 py-0.5 rounded bg-white border border-warm font-mono text-[11px] text-ink-muted card-surface';
+          subTag.textContent = item.subject + ' · ' + item.semester;
+          tagRow.appendChild(typeTag);
+          tagRow.appendChild(subTag);
+
+          var h3 = document.createElement('h3');
+          h3.className = 'font-headline font-semibold text-[15px] text-ink break-words';
+          h3.textContent = item.title;
+
+          var meta = document.createElement('p');
+          meta.className = 'font-mono text-[11px] text-ink-muted mt-0.5';
+          meta.textContent = item.fileInfo + ' · Shared by ' + item.author + ' · ' + item.added;
+
+          var desc = document.createElement('p');
+          desc.className = 'font-body text-xs text-ink-muted mt-1.5';
+          desc.textContent = item.description;
+
+          infoWrap.appendChild(tagRow);
+          infoWrap.appendChild(h3);
+          infoWrap.appendChild(meta);
+          infoWrap.appendChild(desc);
+
+          // Bookmark button
+          var bmBtn = document.createElement('button');
+          bmBtn.type = 'button';
+          bmBtn.setAttribute('aria-pressed', item.bookmarked ? 'true' : 'false');
+          bmBtn.setAttribute('aria-label', item.bookmarked ? 'Remove bookmark for ' + item.title : 'Bookmark ' + item.title);
+          bmBtn.className = 'inline-flex items-center justify-center w-9 h-9 rounded-xl border border-warm shrink-0 transition-colors ' +
+            (item.bookmarked ? 'bg-[#FADDCE] text-[#903F00]' : 'bg-white text-ink-muted hover:text-ink card-surface');
+          bmBtn.innerHTML = '<span class="material-symbols-outlined text-[18px]" aria-hidden="true">' + (item.bookmarked ? 'bookmark' : 'bookmark_border') + '</span>';
+          bmBtn.addEventListener('click', function () {
+            item.bookmarked = !item.bookmarked;
+            saveLibrary();
+            renderLibrary();
+            showToast(item.bookmarked ? 'Bookmarked resource' : 'Removed bookmark');
+          });
+
+          topRow.appendChild(infoWrap);
+          topRow.appendChild(bmBtn);
+
+          // Bottom row: 5-star rating + View Details
+          var bottomRow = document.createElement('div');
+          bottomRow.className = 'pt-2.5 border-t border-warm flex flex-wrap items-center justify-between gap-2';
+
+          var rateWrap = document.createElement('div');
+          rateWrap.className = 'flex items-center gap-1';
+          var rateLabel = document.createElement('span');
+          rateLabel.className = 'font-label text-[11px] text-ink-muted mr-1';
+          rateLabel.textContent = item.rating > 0 ? 'Your rating: ' + item.rating + '/5' : 'Rate usefulness:';
+          rateWrap.appendChild(rateLabel);
+
+          for (var s = 1; s <= 5; s++) {
+            (function (starVal) {
+              var starBtn = document.createElement('button');
+              starBtn.type = 'button';
+              starBtn.setAttribute('aria-label', 'Rate ' + starVal + ' out of 5');
+              starBtn.className = 'inline-flex items-center justify-center w-6 h-6 rounded hover:bg-[#FADDCE]/60 ' +
+                (starVal <= item.rating ? 'text-[#C94A22]' : 'text-ink-muted/60');
+              starBtn.innerHTML = '<span class="material-symbols-outlined text-[16px]" aria-hidden="true">' + (starVal <= item.rating ? 'star' : 'star_outline') + '</span>';
+              starBtn.addEventListener('click', function () {
+                item.rating = item.rating === starVal ? 0 : starVal;
+                saveLibrary();
+                renderLibrary();
+                showToast(item.rating > 0 ? 'Rated ' + item.rating + '/5' : 'Rating cleared');
+              });
+              rateWrap.appendChild(starBtn);
+            })(s);
+          }
+
+          var detailBtn = document.createElement('button');
+          detailBtn.type = 'button';
+          detailBtn.className = 'px-3 py-1.5 rounded-lg bg-white border border-warm text-xs font-semibold text-ink hover:bg-[#F4F1EC] card-surface';
+          detailBtn.textContent = 'View details';
+          detailBtn.addEventListener('click', function () {
+            var esc = function (v) { return String(v).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); };
+            openModal(item.title,
+              '<p><strong>Type:</strong> ' + esc(item.category + (item.year ? ' (' + item.year + ')' : '')) + '</p>' +
+              '<p><strong>Subject &amp; Semester:</strong> ' + esc(item.subject + ' · ' + item.semester) + '</p>' +
+              '<p><strong>Contributor:</strong> ' + esc(item.author + ' (' + item.fileInfo + ')') + '</p>' +
+              '<p>' + esc(item.description) + '</p>', detailBtn);
+          });
+
+          bottomRow.appendChild(rateWrap);
+          bottomRow.appendChild(detailBtn);
+
+          card.appendChild(topRow);
+          card.appendChild(bottomRow);
+          matList.appendChild(card);
+        });
+      }
+
+      document.querySelectorAll('.lib-tab-btn').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          libTab = btn.getAttribute('data-lib-tab') || 'all';
+          document.querySelectorAll('.lib-tab-btn').forEach(function (other) {
+            var sel = other === btn;
+            other.setAttribute('aria-pressed', sel ? 'true' : 'false');
+            other.classList.toggle('bg-[#1B1C1A]', sel);
+            other.classList.toggle('text-white', sel);
+            other.classList.toggle('bg-[#F4F1EC]', !sel);
+            other.classList.toggle('text-ink', !sel);
+          });
+          renderLibrary();
+        });
+      });
+
+      [libSearchInput, libSubjectFilter, libSemesterFilter].forEach(function (el) {
+        if (el) el.addEventListener(el.tagName === 'INPUT' ? 'input' : 'change', renderLibrary);
+      });
+
+      var libResetBtn = document.getElementById('lib-reset-filters-btn');
+      if (libResetBtn) {
+        libResetBtn.addEventListener('click', function () {
+          libTab = 'all';
+          if (libSearchInput) libSearchInput.value = '';
+          if (libSubjectFilter) libSubjectFilter.value = 'all';
+          if (libSemesterFilter) libSemesterFilter.value = 'all';
+          document.querySelectorAll('.lib-tab-btn').forEach(function (b) {
+            var sel = b.getAttribute('data-lib-tab') === 'all';
+            b.setAttribute('aria-pressed', sel ? 'true' : 'false');
+            b.classList.toggle('bg-[#1B1C1A]', sel);
+            b.classList.toggle('text-white', sel);
+            b.classList.toggle('bg-[#F4F1EC]', !sel);
+            b.classList.toggle('text-ink', !sel);
+          });
+          renderLibrary();
+        });
+      }
+
+      var libUploadCtaEmpty = document.getElementById('lib-upload-cta-empty');
+      if (libUploadCtaEmpty && addMatForm) {
+        libUploadCtaEmpty.addEventListener('click', function () {
+          addMatForm.hidden = false;
+          if (libTab === 'Past Paper' && matCatSelect) {
+            matCatSelect.value = 'Past Paper';
+            if (matYearWrap) matYearWrap.hidden = false;
+          }
+          document.getElementById('mat-title-input').focus();
+        });
+      }
+
+      if (addMatForm) {
+        addMatForm.addEventListener('submit', function (e) {
+          e.preventDefault();
+          var titleEl = document.getElementById('mat-title-input');
+          var authorEl = document.getElementById('mat-author-input');
+          var descEl = document.getElementById('mat-desc-input');
+          var yearEl = document.getElementById('mat-year-input');
+          var title = (titleEl.value || '').trim();
+          if (!title) {
+            matFormError.textContent = 'Enter a title for the note or question paper.';
+            matFormError.hidden = false;
+            titleEl.focus();
+            return;
+          }
+          matFormError.hidden = true;
+          var cat = matCatSelect.value;
+          var fileObj = matFileInput && matFileInput.files && matFileInput.files[0];
+          var fileLabel = fileObj ? (fileObj.name + ' (' + Math.max(1, Math.round(fileObj.size / 1024)) + ' KB)') : cat;
+
+          libraryItems.unshift({
+            id: 'res-' + Date.now(),
+            title: title,
+            author: (authorEl.value || '').trim() || 'Aarav Rao',
+            subject: document.getElementById('mat-subject-input').value,
+            semester: document.getElementById('mat-semester-input').value,
+            category: cat,
+            year: cat === 'Past Paper' ? (yearEl.value || '2025') : '',
+            fileInfo: fileLabel,
+            description: (descEl.value || '').trim() || 'Uploaded locally to the collaborative repository.',
+            rating: 0,
+            bookmarked: false,
+            added: 'Just now'
+          });
+          saveLibrary();
+          titleEl.value = '';
+          descEl.value = '';
+          if (matFileInput) matFileInput.value = '';
+          addMatForm.hidden = true;
+          renderLibrary();
+          showToast('Uploaded to Notes Library');
+        });
+      }
+
+      renderLibrary();
+
+      // Two-Port Network Lab
+      var lz1 = document.getElementById('lab-z1'), lz2 = document.getElementById('lab-z2'), lz3 = document.getElementById('lab-z3'), lzl = document.getElementById('lab-zl');
+      function updateLab() {
+        if (!lz1) return;
+        var z1 = Number(lz1.value), z2 = Number(lz2.value), z3 = Number(lz3.value), zl = Number(lzl.value);
+        document.getElementById('lab-z1-val').textContent = z1 + ' Ω';
+        document.getElementById('lab-z2-val').textContent = z2 + ' Ω';
+        document.getElementById('lab-z3-val').textContent = z3 + ' Ω';
+        document.getElementById('lab-zl-val').textContent = zl + ' Ω';
+        document.getElementById('out-z11').textContent = (z1 + z3).toFixed(1) + ' Ω';
+        document.getElementById('out-z12').textContent = z3.toFixed(1) + ' Ω';
+        document.getElementById('out-z22').textContent = (z2 + z3).toFixed(1) + ' Ω';
+        var A = 1 + z1 / z3, B = z1 + z2 + (z1 * z2) / z3, C = 1 / z3, D = 1 + z2 / z3;
+        document.getElementById('out-ad').textContent = A.toFixed(2) + ' / ' + D.toFixed(2);
+        document.getElementById('out-det').textContent = (A * D - B * C).toFixed(2);
+        var zIn = z1 + (z3 * (z2 + zl)) / (z3 + z2 + zl);
+        var gain = (1 - z1 / zIn) * (zl / (z2 + zl));
+        document.getElementById('out-gain').textContent = gain.toFixed(3);
+      }
+      [lz1, lz2, lz3, lzl].forEach(function (el) { if (el) el.addEventListener('input', updateLab); });
+      var labReset = document.getElementById('lab-reset-btn');
+      if (labReset) labReset.addEventListener('click', function () { lz1.value = 50; lz2.value = 50; lz3.value = 100; lzl.value = 150; updateLab(); });
+      updateLab();
+
+      // Focus timer
+      var timerSeconds = 25 * 60, timerId = null;
+      var timerDisp = document.getElementById('timer-display');
+      var timerStart = document.getElementById('timer-start-btn');
+      var timerReset = document.getElementById('timer-reset-btn');
+      function renderTimer() {
+        if (!timerDisp) return;
+        timerDisp.textContent = String(Math.floor(timerSeconds / 60)).padStart(2, '0') + ':' + String(timerSeconds % 60).padStart(2, '0');
+      }
+      if (timerStart) {
+        timerStart.addEventListener('click', function () {
+          if (timerId) { clearInterval(timerId); timerId = null; timerStart.textContent = 'Start'; return; }
+          timerStart.textContent = 'Pause';
+          timerId = setInterval(function () {
+            if (timerSeconds <= 0) { clearInterval(timerId); timerId = null; timerStart.textContent = 'Start'; showToast('Focus session finished'); return; }
+            timerSeconds--; renderTimer();
+          }, 1000);
+        });
+      }
+      if (timerReset) timerReset.addEventListener('click', function () { clearInterval(timerId); timerId = null; timerStart.textContent = 'Start'; timerSeconds = 25 * 60; renderTimer(); });
+      document.querySelectorAll('.timer-preset-btn').forEach(function (b) {
+        b.addEventListener('click', function () { clearInterval(timerId); timerId = null; timerStart.textContent = 'Start'; timerSeconds = Number(b.dataset.mins) * 60; renderTimer(); });
+      });
+
+      // Todo list
+      var todoData = [
+        { text: 'Complete Two-Port Z & Y problem sets 1 to 4', done: false },
+        { text: 'Review Two-Port Networks 30 9 26.pptx', done: false }
+      ];
+      var todoListEl = document.getElementById('todo-list');
+      var todoCounter = document.getElementById('todo-counter');
+      function renderTodos() {
+        if (!todoListEl) return;
+        todoListEl.innerHTML = '';
+        var openCount = 0;
+        todoData.forEach(function (t, i) {
+          if (!t.done) openCount++;
+          var li = document.createElement('li');
+          li.className = 'flex items-center justify-between gap-2 bg-[#FBF8F3] border border-warm rounded-xl p-3 card-soft';
+          li.innerHTML = '<label class="flex items-center gap-2 flex-1 text-xs text-ink ' + (t.done ? 'line-through opacity-60' : '') + '"><input type="checkbox" ' + (t.done ? 'checked' : '') + '><span></span></label>' +
+            '<button type="button" aria-label="Delete task" class="text-ink-muted hover:text-[#BA1A1A] px-1">✕</button>';
+          li.querySelector('span').textContent = t.text;
+          li.querySelector('input').addEventListener('change', function () { todoData[i].done = !todoData[i].done; renderTodos(); });
+          li.querySelector('button').addEventListener('click', function () { todoData.splice(i, 1); renderTodos(); });
+          todoListEl.appendChild(li);
+        });
+        if (todoCounter) todoCounter.textContent = openCount + ' due';
+      }
+      var todoForm = document.getElementById('todo-add-form');
+      if (todoForm) {
+        todoForm.addEventListener('submit', function (e) {
+          e.preventDefault();
+          var inp = document.getElementById('todo-input');
+          var v = (inp.value || '').trim();
+          if (!v) return;
+          todoData.unshift({ text: v, done: false });
+          inp.value = '';
+          renderTodos();
+          showToast('Task added');
+        });
+      }
+      renderTodos();
+
+      // Quiz
+      var quizBtn = document.getElementById('quiz-submit-btn');
+      if (quizBtn) {
+        quizBtn.addEventListener('click', function () {
+          var q1 = document.querySelector('input[name="quiz-q1"]:checked');
+          var q2 = document.querySelector('input[name="quiz-q2"]:checked');
+          var res = document.getElementById('quiz-result');
+          if (!q1 || !q2) { res.textContent = 'Select an answer for both questions first.'; return; }
+          var score = (q1.value === '1' ? 1 : 0) + (q2.value === '1' ? 1 : 0);
+          res.textContent = 'Score: ' + score + ' / 2 (self-study check).';
+        });
+      }
+
+      // Feedback form
+      var fbForm = document.getElementById('feedback-form');
+      var fbMsg = document.getElementById('feedback-msg');
+      var fbCount = document.getElementById('feedback-count');
+      var fbStatus = document.getElementById('feedback-status');
+      if (fbMsg && fbCount) fbMsg.addEventListener('input', function () { fbCount.textContent = fbMsg.value.length + ' / 500'; });
+      if (fbForm) {
+        fbForm.addEventListener('submit', function (e) {
+          e.preventDefault();
+          if (!(fbMsg.value || '').trim()) { fbStatus.textContent = 'Write a message before submitting.'; fbStatus.hidden = false; return; }
+          fbStatus.textContent = 'Feedback recorded locally in this browser session.';
+          fbStatus.hidden = false;
+          fbMsg.value = '';
+          fbCount.textContent = '0 / 500';
+          showToast('Feedback recorded');
+        });
+      }
+
+      // Tuffy Assistant
+      var tuffyInput = document.getElementById('tuffy-input');
+      var tuffyForm = document.getElementById('tuffy-ask-form');
+      var tuffyReplyBox = document.getElementById('tuffy-reply-box');
+      function showTuffyAnswer(promptText) {
+        if (!tuffyReplyBox) return;
+        var q = promptText.toLowerCase();
+        var reply = 'Tuffy: Open Coding in the sidebar to test live Z & ABCD values for "' + promptText + '".';
+        if (q.indexOf('summarize') !== -1 || q.indexOf('slide') !== -1) {
+          reply = 'Tuffy Summary: Two-Port Networks 30 9 26.pptx covers open-circuit Z-parameters, short-circuit Y-parameters, and ABCD transmission matrices.';
+        } else if (q.indexOf('quiz') !== -1 || q.indexOf('z') !== -1) {
+          reply = 'Tuffy Formula: V1 = Z11*I1 + Z12*I2, V2 = Z21*I1 + Z22*I2. Set I2 = 0 for Z11 and Z21.';
+        }
+        tuffyReplyBox.hidden = false;
+        tuffyReplyBox.textContent = reply;
+      }
+      document.querySelectorAll('.tuffy-prompt-chip').forEach(function (chip) {
+        chip.addEventListener('click', function () {
+          var p = chip.getAttribute('data-prompt') || chip.textContent.trim();
+          if (tuffyInput) tuffyInput.value = p;
+          showTuffyAnswer(p);
+        });
+      });
+      document.querySelectorAll('.tuffy-explain-btn').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          var p = 'Summarize Two-Port Networks 30 9 26.pptx';
+          if (tuffyInput) { tuffyInput.value = p; tuffyInput.focus(); }
+          showTuffyAnswer(p);
+        });
+      });
+      if (tuffyForm) {
+        tuffyForm.addEventListener('submit', function (e) {
+          e.preventDefault();
+          var val = (tuffyInput && tuffyInput.value || '').trim();
+          if (val) showTuffyAnswer(val);
+        });
+      }
+
+      // Collapsible sidebar + accordions + flyouts
+      var collapseBtn = document.getElementById('sidebar-collapse-btn');
+      function setSidebarCollapsed(collapsed) {
+        if (!sidebar) return;
+        sidebar.classList.toggle('is-collapsed', collapsed);
+        if (collapseBtn) {
+          collapseBtn.setAttribute('aria-expanded', collapsed ? 'false' : 'true');
+          collapseBtn.setAttribute('aria-label', collapsed ? 'Expand sidebar' : 'Collapse sidebar');
+        }
+        document.querySelectorAll('.sb-group.flyout-open').forEach(function (g) { g.classList.remove('flyout-open'); });
+        try { localStorage.setItem('tuffy-sidebar-collapsed', collapsed ? '1' : '0'); } catch (e) {}
+      }
+      var savedCollapsed = false;
+      try { savedCollapsed = localStorage.getItem('tuffy-sidebar-collapsed') === '1'; } catch (e) {}
+      if (window.innerWidth >= 1024 && savedCollapsed) setSidebarCollapsed(true);
+      if (collapseBtn) collapseBtn.addEventListener('click', function () { setSidebarCollapsed(!sidebar.classList.contains('is-collapsed')); });
+
+      document.querySelectorAll('.sb-group-toggle').forEach(function (btn) {
+        btn.addEventListener('click', function (e) {
+          e.stopPropagation();
+          var group = btn.closest('.sb-group');
+          if (sidebar && sidebar.classList.contains('is-collapsed')) {
+            var isOpen = group.classList.contains('flyout-open');
+            document.querySelectorAll('.sb-group.flyout-open').forEach(function (g) { g.classList.remove('flyout-open'); });
+            if (!isOpen) group.classList.add('flyout-open');
+            return;
+          }
+          var children = group && group.querySelector('.sb-group-children');
+          if (!children) return;
+          var expanded = btn.getAttribute('aria-expanded') === 'true';
+          btn.setAttribute('aria-expanded', expanded ? 'false' : 'true');
+          children.hidden = expanded;
+        });
+      });
+      document.addEventListener('click', function () {
+        document.querySelectorAll('.sb-group.flyout-open').forEach(function (g) { g.classList.remove('flyout-open'); });
+      });
+    })();
+  </script>
+</body></html>
