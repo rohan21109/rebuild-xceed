@@ -1,6 +1,6 @@
 # rebuild-xceed
 
-Classroom Portal redesign for **FE class (CY-202, RCA DC-I, Sem B.Tech-BT+MCE-SectionA5)**.
+Classroom Portal redesign for **FE class**.
 
 ## Included Deliverables
 
